@@ -26,5 +26,6 @@ require('lazy').setup {
     rtp = { reset = false }, -- y sus plugins ya están en el runtimepath
   },
   checker = { enabled = true, notify = false },
+  -- The only border still declared by hand: lazy.nvim does not read `vim.o.winborder`.
   ui = { border = 'rounded' },
 }

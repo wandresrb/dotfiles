@@ -41,6 +41,11 @@ nvim-config:
 ghostty-config:
     @just _link "{{dots}}/ghostty" "{{ghostty_dir}}"
 
+# Symlink de la config de Alacritty: dotfiles/alacritty -> ~/.config/alacritty.
+[group('ide')]
+alacritty-config:
+    @just _link "{{dots}}/alacritty" "{{alacritty_dir}}"
+
 # Reconcilia la config de Claude (settings, keybindings, agents, skills, commands).
 [group('ide')]
 claude:
@@ -55,6 +60,41 @@ claude:
     for f in "$DOTS"/commands/*.md; do just _link "$f" "$CLAUDE/commands/$(basename "$f")"; done
     echo "Listo."
 
+# --- Tema compartido ---------------------------------------------------
+
+# Cambia el tema de alacritty+ghostty+nvim a la vez (sin arg: muestra el activo).
+[group('ide')]
+theme slug="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    DOTS="{{dots}}"
+    VALID="kanagawa catppuccin nord gruvbox rose-pine"
+    slug="{{slug}}"
+
+    if [ -z "$slug" ]; then
+        echo "Tema activo por herramienta:"
+        printf '  %-10s %s\n' alacritty "$(basename "$(readlink "$DOTS/alacritty/theme.toml")" .toml)"
+        printf '  %-10s %s\n' ghostty   "$(sed -n 's/^theme = //p' "$DOTS/ghostty/config" | head -1)"
+        printf '  %-10s %s\n' nvim      "$(sed -n "s/^local slug = '\(.*\)'/\1/p" "$DOTS/nvim/lua/config/theme.lua" | head -1)"
+        echo
+        echo "Disponibles: $VALID"
+        exit 0
+    fi
+
+    case " $VALID " in
+        *" $slug "*) ;;
+        *) echo "Tema desconocido: $slug" >&2; echo "Validos: $VALID" >&2; exit 1 ;;
+    esac
+
+    ln -sfn "themes/$slug.toml" "$DOTS/alacritty/theme.toml"
+    sed -i '' "s/^theme = .*/theme = $slug/"            "$DOTS/ghostty/config"
+    sed -i '' "s/^local slug = '.*'/local slug = '$slug'/" "$DOTS/nvim/lua/config/theme.lua"
+
+    echo "Tema: $slug"
+    echo "  alacritty  recarga sola al guardar"
+    echo "  ghostty    recarga con Cmd+Shift+,"
+    echo "  nvim       al reiniciar el editor"
+
 # Aplica todas las configuraciones de editores de una vez.
 [group('ide')]
-configs: nvim-config ghostty-config claude
+configs: nvim-config ghostty-config alacritty-config claude

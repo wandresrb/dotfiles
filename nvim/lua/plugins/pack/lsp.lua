@@ -15,6 +15,11 @@ local servers = {
   'emmet_language_server',
   'jsonls',
   'yamlls',
+  'astro',
+  'mdx_analyzer',
+  -- `just` is the lspconfig name; the mason binary is called `just-lsp`.
+  -- Neovim already detects the filetype out of the box and treesitter has a parser.
+  'just',
 }
 
 require('mason').setup {}
@@ -27,7 +32,10 @@ require('mason-lspconfig').setup { automatic_enable = false }
 
 -- `stylua` no es un servidor LSP, pero sí una herramienta que instala mason:
 -- la pide conform para formatear Lua al guardar (hay .stylua.toml en el repo).
-require('mason-tool-installer').setup { ensure_installed = vim.list_extend(vim.deepcopy(servers), { 'stylua' }) }
+-- `stylua`, `oxfmt` and `biome` are not LSP servers, but they are the tools conform
+-- and nvim-lint ask for (plugins/pack/format.lua). The last two are fallbacks: both
+-- prefer the project's `node_modules` copy and only reach for these when missing.
+require('mason-tool-installer').setup { ensure_installed = vim.list_extend(vim.deepcopy(servers), { 'stylua', 'oxfmt', 'biome' }) }
 
 vim.lsp.enable(servers)
 vim.lsp.enable 'sourcekit' -- after/lsp/sourcekit.lua

@@ -10,8 +10,17 @@
 local function gh(repo) return 'https://github.com/' .. repo end
 
 local specs = {
+  -- Temas. Se instalan los cinco; el activo lo decide `config/theme.lua` y lo
+  -- aplica `plugins/pack/colorscheme.lua`. Cambiarlo NO requiere reinstalar.
   -- 'neovim' a secas es demasiado genérico como nombre de directorio.
   { src = gh 'rose-pine/neovim', name = 'rose-pine' },
+  -- Ídem: 'nvim' a secas colisionaría con cualquier otro plugin así llamado.
+  { src = gh 'catppuccin/nvim', name = 'catppuccin' },
+  gh 'rebelot/kanagawa.nvim',
+  gh 'gbprod/nord.nvim',
+  gh 'ellisonleao/gruvbox.nvim',
+
+  gh 'swaits/zellij-nav.nvim',
   gh 'nvim-mini/mini.nvim',
   gh 'nvim-treesitter/nvim-treesitter',
   -- `version = 'main'` es OBLIGATORIO: la rama por defecto (master) es la vieja
@@ -26,10 +35,12 @@ local specs = {
   gh 'saecki/crates.nvim',
   gh 'L3MON4D3/LuaSnip',
   gh 'rafamadriz/friendly-snippets',
-  { src = gh 'saghen/blink.cmp', version = '1.*' },
+  -- A semver range goes through `vim.version.range`, NOT as a string: with
+  -- `version = '1.*'` vim.pack looks for a branch/tag by that literal name, finds
+  -- nothing, and aborts the update of every plugin.
+  { src = gh 'saghen/blink.cmp', version = vim.version.range '1.*' },
+  -- plenary is not the picker's: todo-comments asks for it (see plugins/lazy/).
   gh 'nvim-lua/plenary.nvim',
-  gh 'nvim-telescope/telescope.nvim',
-  gh 'nvim-telescope/telescope-ui-select.nvim',
   gh 'stevearc/conform.nvim',
   gh 'mfussenegger/nvim-lint',
   gh 'stevearc/oil.nvim',
@@ -37,33 +48,10 @@ local specs = {
   gh 'j-hui/fidget.nvim',
 }
 
--- El sorter nativo de telescope hay que compilarlo; sin `make` no sirve de nada.
-if vim.fn.executable 'make' == 1 then table.insert(specs, gh 'nvim-telescope/telescope-fzf-native.nvim') end
-
 vim.pack.add(specs)
 
--- ------------------------------------------------------------
--- Build hook
---
--- `vim.pack` no tiene `build = ...` como lazy.nvim: dispara el autocmd
--- `PackChanged` con `data = { kind, spec, path }`, kind ∈ install|update|delete.
--- ------------------------------------------------------------
-
-vim.api.nvim_create_autocmd('PackChanged', {
-  group = vim.api.nvim_create_augroup('pack-build', { clear = true }),
-  callback = function(ev)
-    local d = ev.data
-    -- Sin este `make`, `load_extension('fzf')` falla en silencio (va en pcall)
-    -- y pierdes el sorter nativo sin enterarte.
-    if d.spec.name ~= 'telescope-fzf-native.nvim' then return end
-    if d.kind ~= 'install' and d.kind ~= 'update' then return end
-    vim.system({ 'make' }, { cwd = d.path }, function(out)
-      local ok = out.code == 0
-      local msg = ok and 'telescope-fzf-native: build ok' or ('telescope-fzf-native: build falló\n' .. (out.stderr or ''))
-      vim.schedule(function() vim.notify(msg, ok and vim.log.levels.INFO or vim.log.levels.ERROR) end)
-    end)
-  end,
-})
+-- `vim.pack` has no `build = ...` like lazy.nvim: build hooks live in the
+-- `PackChanged` autocmd of config/autocmd.lua, the only one in the repo.
 
 -- ------------------------------------------------------------
 -- Gestión
@@ -93,9 +81,11 @@ end, { desc = '[P]ack [L]ist' })
 local ordered = {
   'treesitter', -- instala parsers y queries
   'textobjects', -- antes que mini: mini.ai lee sus queries
-  'mini', -- registra los iconos que usan telescope y oil
+  'mini', -- registra los iconos que usan el picker y oil
   'completion', -- registra las capabilities en la config LSP '*'
   'lsp', -- hace el `vim.lsp.enable`, ya con esas capabilities
+  'snacks', -- defines the `Snacks` global
+  'picker', -- uses it: its mappings are `Snacks.picker.*`
 }
 
 local done = {}

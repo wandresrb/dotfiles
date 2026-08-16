@@ -11,23 +11,23 @@ opt.number = true
 opt.relativenumber = true
 
 -- Indentación
-opt.tabstop = 2          -- ancho visual de un tab
-opt.shiftwidth = 2       -- ancho de una indentación
-opt.expandtab = true     -- tabs -> espacios
-opt.smartindent = true   -- indentación inteligente
+opt.tabstop = 2 -- ancho visual de un tab
+opt.shiftwidth = 2 -- ancho de una indentación
+opt.expandtab = true -- tabs -> espacios
+opt.smartindent = true -- indentación inteligente
 
 -- Búsqueda
-opt.ignorecase = true    -- ignora mayúsculas...
-opt.smartcase = true     -- ...salvo que escribas alguna
-opt.hlsearch = false     -- no resaltar tras buscar
-opt.incsearch = true     -- resaltar mientras escribes
+opt.ignorecase = true -- ignora mayúsculas...
+opt.smartcase = true -- ...salvo que escribas alguna
+opt.hlsearch = false -- no resaltar tras buscar
+opt.incsearch = true -- resaltar mientras escribes
 
 -- Interfaz
 opt.termguicolors = true -- colores de 24 bits (imprescindible para temas)
-opt.signcolumn = "yes"   -- columna de signos siempre visible (evita saltos)
-opt.cursorline = true    -- resalta la línea actual
-opt.scrolloff = 8        -- deja 8 líneas de margen al hacer scroll
-opt.wrap = false         -- no partir líneas largas
+opt.signcolumn = 'yes' -- columna de signos siempre visible (evita saltos)
+opt.cursorline = true -- resalta la línea actual
+opt.scrolloff = 8 -- deja 8 líneas de margen al hacer scroll
+opt.wrap = false -- no partir líneas largas
 
 -- Plegado
 --
@@ -43,21 +43,26 @@ opt.splitbelow = true
 
 -- Archivos y undo
 opt.swapfile = false
-opt.undofile = true      -- historial de deshacer persistente entre sesiones
+opt.undofile = true -- historial de deshacer persistente entre sesiones
 
 -- Portapapeles del sistema
-opt.clipboard = "unnamedplus"
+opt.clipboard = 'unnamedplus'
+
+-- Detección de filetype que nvim no trae de fábrica.
+--
+-- `.mdx` no lo reconoce nadie: sin esto el buffer se queda con el filetype
+-- VACÍO, así que no arranca mdx_analyzer (después de todo, sus `filetypes` son
+-- `{ 'mdx' }`) ni ningún otro servidor. Va aquí y no en un plugin porque tiene
+-- que estar puesto antes de que se abra el primer buffer.
+-- El resaltado lo da el parser de markdown, registrado en plugins/pack/treesitter.lua.
+vim.filetype.add { extension = { mdx = 'mdx' } }
 
 -- Experiencia
-opt.updatetime = 250     -- respuesta más ágil (diagnósticos, etc.)
-opt.timeoutlen = 400     -- ventana para secuencias de teclas
-opt.mouse = "a"          -- el ratón, por si acaso (opcional)-- ============================================================
+opt.updatetime = 250 -- respuesta más ágil (diagnósticos, y el resaltado de config/lsp-extras)
+opt.timeoutlen = 400 -- ventana para secuencias de teclas
+opt.mouse = 'a' -- el ratón, por si acaso (opcional)
 
----- vim.opt.autocomplete = true
---
--- vim.opt.completeopt = 'menu,menuone,noselect,popup'
--- vim.opt.autocompletedelay = 250
--- vim.opt.pumheight = 17
--- vim.opt.pumborder = 'rounded'
---
--- vim.opt.complete:append('o')
+-- Border for EVERY floating window, in one place (nvim 0.12). It used to be
+-- repeated across four loose `border = 'rounded'`, and the LSP hover was still
+-- borderless because nobody had set it there.
+opt.winborder = 'rounded'

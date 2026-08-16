@@ -5,6 +5,8 @@ require 'config.options'
 require 'config.keymaps'
 require 'config.diagnostics'
 require 'config.autocmd'
+require 'config.lsp-extras' -- native inlay hints and symbol highlighting
+require 'config.session' -- sessions through :mksession
 
 -- Nueva UI de mensajes/cmdline de nvim 0.12 (aún API privada).
 require('vim._core.ui2').enable()

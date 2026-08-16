@@ -1,21 +1,43 @@
 -- Treesitter: parsers, highlight, folds, indent, y autotag (que lo usa).
 
+-- Without a language's parser there is NO treesitter highlighting, no folds, no
+-- mini.ai textobjects (`af`, `if`, `ac`…), and nvim-ts-autotag stops closing tags
+-- SILENTLY. The whole nvim-dios stack was missing —astro, typescript, tsx, css—, so
+-- that project was being edited with vim's classic syntax.
+--
+-- `javascript`, `jsdoc` and `regex` are never opened by hand: they are the
+-- injections typescript, tsx and astro ask for underneath.
 require('nvim-treesitter').install {
+  'astro',
   'bash',
   'c',
+  'css',
   'diff',
   'html',
+  'javascript',
+  'jsdoc',
   'just',
   'lua',
   'luadoc',
   'markdown',
   'markdown_inline',
   'query',
+  'regex',
   'rust',
   'swift',
+  'tsx',
+  'typescript',
   'vim',
   'vimdoc',
+  'yaml',
 }
+
+-- No hay parser de `mdx` en nvim-treesitter, y el filetype es propio
+-- (config/options.lua lo añade para que arranque mdx_analyzer). Sin este
+-- registro, el autocmd de abajo no resuelve lenguaje y los .mdx se quedan SIN
+-- resaltado. Con él usan el parser de markdown: el JSX incrustado no se colorea
+-- como tal, pero el resto del archivo se lee.
+vim.treesitter.language.register('markdown', 'mdx')
 
 -- OJO: `FileType` va por FILETYPE, no por nombre de parser (`markdown_inline`,
 -- `luadoc`, `query` o `diff` no son filetypes). Por eso el lenguaje se resuelve

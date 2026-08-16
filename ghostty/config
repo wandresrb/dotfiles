@@ -3,8 +3,14 @@
 # Recarga en caliente: Cmd+Shift+, — Docs: https://ghostty.org/docs/config
 
 # --- Apariencia ---
-theme = Catppuccin Mocha
-background-opacity = 0.97
+# El tema sale de ghostty/themes/<slug> (los nuestros ganan a los de fabrica).
+# No lo edites a mano: lo cambia `just theme <slug>` en las cuatro herramientas.
+theme = kanagawa
+
+# En paridad con alacritty: a 0.97 la transparencia no se notaba, y sin blur
+# detras solo se ve el escritorio crudo.
+background-opacity = 0.90
+background-blur = true
 font-family = "JetBrainsMono Nerd Font"   # descomenta tras instalar la fuente
 font-size = 16
 
@@ -13,6 +19,10 @@ window-padding-x = 10
 window-padding-y = 8
 macos-titlebar-style = tabs
 mouse-hide-while-typing = true
+
+# Option IZQUIERDO como Alt (lo piden los Alt-hjkl de zellij); el DERECHO sigue
+# escribiendo @, # y acentos. Paridad con option_as_alt de alacritty.
+macos-option-as-alt = left
 
 # --- Comportamiento ---
 copy-on-select = clipboard

@@ -1,0 +1,55 @@
+# Alacritty — config gestionada en dotfiles (symlink a ~/.config/alacritty).
+# Instala con: just alacritty-config
+# Recarga en caliente: al guardar (live_config_reload). Docs: https://alacritty.org/config-alacritty.html
+#
+# El tema NO se elige aqui: `theme.toml` es un symlink a `themes/<slug>.toml`
+# que mueve `just theme <slug>`. Mantenido en paridad con ghostty/config.
+
+[general]
+import = ["~/.config/alacritty/theme.toml"]
+live_config_reload = true
+
+# --- Apariencia ---
+[font]
+size = 16.0
+normal = { family = "JetBrainsMono Nerd Font", style = "Regular" }
+bold = { family = "JetBrainsMono Nerd Font", style = "Bold" }
+italic = { family = "JetBrainsMono Nerd Font", style = "Italic" }
+
+# --- Ventana ---
+[window]
+padding = { x = 10, y = 8 }
+dynamic_padding = true
+
+# Barra de titulo de macOS completa, con los tres botones. Con "Buttonless" la
+# ventana se queda sin ellos y parece que Alacritty no aplico nada.
+decorations = "Full"
+decorations_theme_variant = "Dark"
+
+# La transparencia solo se aprecia con blur detras; a 0.97 era invisible.
+opacity = 0.90
+blur = true
+
+# Option IZQUIERDO actua como Alt (lo necesitan los Alt-hjkl de zellij para
+# volver a nvim desde un pane de shell). El DERECHO se deja intacto para poder
+# escribir @, # y acentos con la distribucion espanola.
+option_as_alt = "OnlyLeft"
+
+# --- Comportamiento ---
+[selection]
+save_to_clipboard = true   # equivalente a copy-on-select de ghostty
+
+[mouse]
+hide_when_typing = true
+
+[scrolling]
+history = 10000
+
+[cursor]
+style = { shape = "Block", blinking = "Off" }
+unfocused_hollow = true
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001B\r"

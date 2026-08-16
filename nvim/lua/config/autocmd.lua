@@ -1,7 +1,6 @@
 local aug = vim.api.nvim_create_augroup
 local cmd = vim.api.nvim_create_autocmd
 
-
 local function run_build(name, cmd, cwd)
   local result = vim.system(cmd, { cwd = cwd }):wait()
   if result.code ~= 0 then
@@ -13,20 +12,17 @@ local function run_build(name, cmd, cwd)
   end
 end
 
--- This autocommand runs after a plugin is installed or updated and
---  runs the appropriate build command for that plugin if necessary.
+-- The repo's only build hook: `vim.pack` has no `build = ...` like lazy.nvim and
+-- fires this event with `data = { kind, spec, path, active }`. It carries a `group`
+-- so a `:source` does not stack one copy per run.
 --
 -- See `:help vim.pack-events`
 cmd('PackChanged', {
+  group = aug('pack-build', { clear = true }),
   callback = function(ev)
     local name = ev.data.spec.name
     local kind = ev.data.kind
     if kind ~= 'install' and kind ~= 'update' then return end
-
-    if name == 'telescope-fzf-native.nvim' and vim.fn.executable 'make' == 1 then
-      run_build(name, { 'make' }, ev.data.path)
-      return
-    end
 
     if name == 'LuaSnip' then
       if vim.fn.has 'win32' ~= 1 and vim.fn.executable 'make' == 1 then run_build(name, { 'make', 'install_jsregexp' }, ev.data.path) end
