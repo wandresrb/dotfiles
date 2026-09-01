@@ -35,7 +35,7 @@ require('mason-lspconfig').setup { automatic_enable = false }
 -- `stylua`, `oxfmt` and `biome` are not LSP servers, but they are the tools conform
 -- and nvim-lint ask for (plugins/pack/format.lua). The last two are fallbacks: both
 -- prefer the project's `node_modules` copy and only reach for these when missing.
-require('mason-tool-installer').setup { ensure_installed = vim.list_extend(vim.deepcopy(servers), { 'stylua', 'oxfmt', 'biome' }) }
+require('mason-tool-installer').setup { ensure_installed = vim.list_extend(vim.deepcopy(servers), { 'stylua', 'oxfmt', 'biome', 'codelldb' }) }
 
 vim.lsp.enable(servers)
 vim.lsp.enable 'sourcekit' -- after/lsp/sourcekit.lua

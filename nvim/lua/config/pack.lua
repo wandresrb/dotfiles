@@ -20,7 +20,7 @@ local specs = {
   gh 'gbprod/nord.nvim',
   gh 'ellisonleao/gruvbox.nvim',
 
-  gh 'swaits/zellij-nav.nvim',
+  gh 'christoomey/vim-tmux-navigator',
   gh 'nvim-mini/mini.nvim',
   gh 'nvim-treesitter/nvim-treesitter',
   -- `version = 'main'` es OBLIGATORIO: la rama por defecto (master) es la vieja

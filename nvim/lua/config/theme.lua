@@ -1,8 +1,8 @@
--- Tema activo, compartido con alacritty, zellij y ghostty.
+-- Tema activo, compartido con alacritty, ghostty, tmux y zellij.
 --
 -- NO edites esto a mano: `just theme <slug>` reescribe la línea del slug aquí y
--- las equivalentes en las otras tres herramientas, para que las cuatro capas
--- (terminal -> multiplexor -> editor) vayan siempre a juego.
+-- las equivalentes en las otras cuatro herramientas (alacritty, ghostty, tmux,
+-- zellij), para que las cinco vayan siempre a juego.
 --
 -- Slugs válidos: kanagawa | catppuccin | nord | gruvbox | rose-pine
 

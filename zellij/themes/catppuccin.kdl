@@ -1,0 +1,18 @@
+// Catppuccin Mocha — misma tabla ANSI que alacritty/themes/catppuccin.toml y
+// ghostty/themes/catppuccin. Ver el comentario de kanagawa.kdl para el porque
+// de bright vs normal.
+themes {
+    catppuccin {
+        fg "#cdd6f4"
+        bg "#1e1e2e"
+        black "#45475a"
+        red "#f38ba8"
+        green "#a6e3a1"
+        yellow "#f9e2af"
+        blue "#89b4fa"
+        magenta "#f5c2e7"
+        cyan "#94e2d5"
+        orange "#fab387"
+        white "#a6adc8"
+    }
+}

@@ -4,7 +4,7 @@
 [linux]
 [group('cli')]
 cli:
-    @just _pkg git ripgrep fd-find fzf bat eza zoxide gh
+    @just _pkg git ripgrep fd-find fzf bat eza zoxide gh tmux
 
 # macOS: instala el set de herramientas CLI desde brew/cli.Brewfile.
 [macos]

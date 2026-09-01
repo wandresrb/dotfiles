@@ -29,6 +29,12 @@ editors:
 editors: _brew
     brew bundle --file "{{dots}}/brew/ide.Brewfile"
 
+# macOS: instala terminal y multiplexor (ghostty, alacritty, zellij) del Brewfile.
+[macos]
+[group('ide')]
+terminal: _brew
+    brew bundle --file "{{dots}}/brew/terminal.Brewfile"
+
 # --- Configuraciones (symlinks, iguales en macOS y Linux) --------------
 
 # Symlink de la config de Neovim: dotfiles/nvim -> ~/.config/nvim.
@@ -46,6 +52,16 @@ ghostty-config:
 alacritty-config:
     @just _link "{{dots}}/alacritty" "{{alacritty_dir}}"
 
+# Symlink de la config de Zellij: dotfiles/zellij -> ~/.config/zellij.
+[group('ide')]
+zellij-config:
+    @just _link "{{dots}}/zellij" "{{zellij_dir}}"
+
+# Symlink de la config de Tmux: dotfiles/tmux -> ~/.config/tmux.
+[group('ide')]
+tmux-config:
+    @just _link "{{dots}}/tmux" "{{tmux_dir}}"
+
 # Reconcilia la config de Claude (settings, keybindings, agents, skills, commands).
 [group('ide')]
 claude:
@@ -62,7 +78,7 @@ claude:
 
 # --- Tema compartido ---------------------------------------------------
 
-# Cambia el tema de alacritty+ghostty+nvim a la vez (sin arg: muestra el activo).
+# Cambia el tema de alacritty+ghostty+tmux+zellij+nvim a la vez (sin arg: muestra el activo).
 [group('ide')]
 theme slug="":
     #!/usr/bin/env bash
@@ -75,6 +91,8 @@ theme slug="":
         echo "Tema activo por herramienta:"
         printf '  %-10s %s\n' alacritty "$(basename "$(readlink "$DOTS/alacritty/theme.toml")" .toml)"
         printf '  %-10s %s\n' ghostty   "$(sed -n 's/^theme = //p' "$DOTS/ghostty/config" | head -1)"
+        printf '  %-10s %s\n' tmux      "$(basename "$(readlink "$DOTS/tmux/theme.conf")" .conf)"
+        printf '  %-10s %s\n' zellij    "$(sed -n 's/^theme "\(.*\)"/\1/p' "$DOTS/zellij/config.kdl" | head -1)"
         printf '  %-10s %s\n' nvim      "$(sed -n "s/^local slug = '\(.*\)'/\1/p" "$DOTS/nvim/lua/config/theme.lua" | head -1)"
         echo
         echo "Disponibles: $VALID"
@@ -88,13 +106,21 @@ theme slug="":
 
     ln -sfn "themes/$slug.toml" "$DOTS/alacritty/theme.toml"
     sed -i '' "s/^theme = .*/theme = $slug/"            "$DOTS/ghostty/config"
+    ln -sfn "themes/$slug.conf" "$DOTS/tmux/theme.conf"
+    sed -i '' "s/^theme \".*\"/theme \"$slug\"/"          "$DOTS/zellij/config.kdl"
     sed -i '' "s/^local slug = '.*'/local slug = '$slug'/" "$DOTS/nvim/lua/config/theme.lua"
+
+    if command -v tmux >/dev/null 2>&1; then
+        tmux source-file "$DOTS/tmux/theme.conf" 2>/dev/null || true
+    fi
 
     echo "Tema: $slug"
     echo "  alacritty  recarga sola al guardar"
     echo "  ghostty    recarga con Cmd+Shift+,"
+    echo "  tmux       recargado en caliente si hay una sesión activa"
+    echo "  zellij     solo en sesiones nuevas (no recarga en caliente)"
     echo "  nvim       al reiniciar el editor"
 
 # Aplica todas las configuraciones de editores de una vez.
 [group('ide')]
-configs: nvim-config ghostty-config alacritty-config claude
+configs: nvim-config ghostty-config alacritty-config tmux-config zellij-config claude

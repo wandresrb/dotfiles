@@ -1,0 +1,16 @@
+// Zellij — config gestionada en dotfiles (symlink a ~/.config/zellij).
+// Instala con: just zellij-config    Docs: https://zellij.dev/documentation
+//
+// Se enlaza el directorio entero y no solo este archivo: zellij busca los temas
+// en <config-dir>/themes, asi que con un symlink suelto a config.kdl los cinco
+// temas de al lado no existirian y todo caeria al tema por defecto.
+//
+// Todo lo demas se deja en el default de zellij a proposito. Lo unico que
+// cambia esta config es el tema.
+
+// El tema sale de zellij/themes/<slug>.kdl. Definimos los cinco a mano aunque
+// zellij traiga `kanagawa` y `catppuccin-mocha` de fabrica: los suyos no son la
+// misma tabla ANSI que alacritty/ghostty, y de `nord`, `rose-pine` y gruvbox
+// oscuro no tiene ninguno.
+// No lo edites a mano: lo cambia `just theme <slug>` en las cuatro herramientas.
+theme "kanagawa"

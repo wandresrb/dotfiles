@@ -1,0 +1,17 @@
+// Rose Pine (main) — misma tabla ANSI que alacritty/themes/rose-pine.toml y
+// ghostty/themes/rose-pine. Tampoco viene de fabrica en zellij.
+themes {
+    rose-pine {
+        fg "#e0def4"
+        bg "#191724"
+        black "#26233a"
+        red "#eb6f92"
+        green "#31748f"
+        yellow "#f6c177"
+        blue "#9ccfd8"
+        magenta "#c4a7e7"
+        cyan "#ebbcba"
+        orange "#ea9a97"
+        white "#e0def4"
+    }
+}

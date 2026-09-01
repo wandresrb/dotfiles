@@ -11,8 +11,8 @@ map('n', '<Esc>', '<cmd>nohlsearch<cr>', { desc = 'Quitar resaltado' })
 map('n', '<leader>w', '<cmd>w<cr>', { desc = 'Guardar archivo' })
 map('n', '<leader>q', '<cmd>q<cr>', { desc = 'Cerrar ventana' })
 
--- Los Ctrl-hjkl de navegación viven en plugins/pack/zellij-nav.lua: dentro de
--- zellij cruzan a los panes vecinos, y fuera de él son los `<C-w>` de siempre.
+-- Los Ctrl-hjkl de navegación viven en plugins/pack/tmux-nav.lua: dentro de
+-- tmux cruzan a los panes vecinos, y fuera de él son los `<C-w>` de siempre.
 
 map('v', 'J', ":m '>+1<cr>gv=gv", { desc = 'Bajar selección' })
 map('v', 'K', ":m '<-2<cr>gv=gv", { desc = 'Subir selección' })

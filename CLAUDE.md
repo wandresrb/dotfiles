@@ -18,11 +18,12 @@ exists (usually a bug it prevents), not what it does. Match that when editing.
 ```bash
 just                    # lista agrupada de todas las recetas
 just status             # estado de los symlinks de config
-just configs            # aplica todos los symlinks (nvim, ghostty, alacritty, claude)
+just configs            # aplica todos los symlinks (nvim, ghostty, alacritty, tmux, zellij, claude)
 just nvim-config        # symlink individual
+just tmux-config        # symlink de tmux (~/.config/tmux)
 just theme              # muestra el tema activo por herramienta
-just theme <slug>       # cambia el tema en alacritty + ghostty + nvim a la vez
-just apps / cli / editors   # instala desde los Brewfile correspondientes
+just theme <slug>       # cambia el tema en alacritty + ghostty + tmux + zellij + nvim a la vez
+just apps / cli / editors / terminal  # instala desde los Brewfile correspondientes
 just rust / bun / xcode-cli # toolchains
 ```
 
@@ -100,17 +101,48 @@ tag, y un `version = '1.*'` aborta el update de **todos** los plugins.
 ### Tema compartido
 
 Un mismo slug (`kanagawa`, `catppuccin`, `nord`, `gruvbox`, `rose-pine`) se replica en
-tres herramientas, porque ninguna puede leer un archivo común:
+cinco herramientas, porque ninguna puede leer un archivo común:
 
 - **alacritty** → `alacritty/theme.toml` es un symlink relativo a `alacritty/themes/<slug>.toml`
 - **ghostty** → línea `theme = <slug>`, resuelta contra `ghostty/themes/<slug>` (archivos
   **sin extensión**: ghostty busca el nombre exacto)
+- **tmux** → `tmux/theme.conf` es un symlink relativo a `tmux/themes/<slug>.conf`
+- **zellij** → línea `theme "<slug>"` en `zellij/config.kdl`, resuelta contra
+  `zellij/themes/<slug>.kdl`. Los cinco están escritos a mano aunque zellij traiga
+  `kanagawa` y `catppuccin-mocha` de fábrica: los suyos no son nuestra tabla ANSI, y de
+  `nord`, `rose-pine` y gruvbox **oscuro** no trae ninguno (solo `gruvbox-light`)
 - **nvim** → `nvim/lua/config/theme.lua` guarda el slug y el mapa slug → nombre real del
   colorscheme (casi nunca coinciden), y `lua/plugins/pack/colorscheme.lua` lo aplica
 
-La receta `just theme <slug>` es la única que debe tocar esas cuatro líneas. Las paletas
-de alacritty y ghostty son la misma tabla de 16 colores ANSI escrita en dos formatos: si
-tocas una, toca la otra o aparece un salto de tono al entrar y salir de nvim.
+La receta `just theme <slug>` es la única que debe tocar esas líneas. Las paletas de
+alacritty, ghostty, tmux y zellij son la misma tabla de 16 colores ANSI escrita en cuatro formatos:
+si tocas una, toca las otras o aparece un salto de tono al entrar y salir de nvim.
+
+### Tmux
+
+- Prefijo: **`Ctrl-a`** (removido `Ctrl-b`).
+- Navegación fluida: `christoomey/vim-tmux-navigator` permite cambiar de panel en tmux y splits en nvim con `Ctrl-h/j/k/l`.
+- Splits: `|` (vertical) y `-` (horizontal) abren en la ruta actual `pane_current_path`.
+- Plugins con TPM (auto-instalado en `~/.config/tmux/plugins/tpm`): `tmux-sensible`, `vim-tmux-navigator`, `tmux-yank`, `tmux-resurrect`, `tmux-continuum`.
+
+### Zellij
+
+`default_mode` es **`locked`**, no `normal`, y eso no es cosmético: en normal zellij se
+queda con `Ctrl-n/o/p/t/s/h/b/q` antes de que lleguen a nvim, donde son el jumplist, el
+autocompletado y las macros.
+
+Toda la capa Alt de zellij vive en `shared_except "locked"`, así que en locked **no queda
+nada** salvo `Ctrl-g`. Por eso `config.kdl` la repone entera en su bloque `locked {}`: sin
+ella no hay forma de volver a nvim desde un pane que no sea nvim.
+
+`copy_command` y `copy_clipboard` no se combinan: con `copy_command` puesto, zellij ignora
+`copy_clipboard` por completo.
+
+Para validar un cambio sin abrir la UI (incluidos los `themes/` y los `bind`):
+
+```bash
+zellij setup --check      # "[CONFIG FILE]: Well defined." o el error con archivo:línea
+```
 
 ### Config de Claude Code
 

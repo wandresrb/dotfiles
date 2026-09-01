@@ -61,6 +61,7 @@ vim.filetype.add { extension = { mdx = 'mdx' } }
 opt.updatetime = 250 -- respuesta más ágil (diagnósticos, y el resaltado de config/lsp-extras)
 opt.timeoutlen = 400 -- ventana para secuencias de teclas
 opt.mouse = 'a' -- el ratón, por si acaso (opcional)
+opt.confirm = true
 
 -- Border for EVERY floating window, in one place (nvim 0.12). It used to be
 -- repeated across four loose `border = 'rounded'`, and the LSP hover was still

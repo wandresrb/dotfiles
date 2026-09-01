@@ -1,0 +1,22 @@
+// Kanagawa Wave — misma tabla ANSI que alacritty/themes/kanagawa.toml y
+// ghostty/themes/kanagawa, escrita en el tercer formato.
+//
+// fg/bg salen de `primary` (el fondo TIENE que ser el del terminal o se ve el
+// recuadro de zellij recortado sobre el wallpaper). Los seis acentos salen de
+// la fila `bright` y no de `normal`: zellij solo los usa en texto diminuto de
+// la status bar, y los `normal` de kanagawa son demasiado apagados para leerse.
+themes {
+    kanagawa {
+        fg "#dcd7ba"
+        bg "#1f1f28"
+        black "#16161d"
+        red "#e82424"
+        green "#98bb6c"
+        yellow "#e6c384"
+        blue "#7fb4ca"
+        magenta "#938aa9"
+        cyan "#7aa89f"
+        orange "#ffa066"
+        white "#dcd7ba"
+    }
+}
