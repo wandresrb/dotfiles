@@ -62,6 +62,12 @@ zellij-config:
 tmux-config:
     @just _link "{{dots}}/tmux" "{{tmux_dir}}"
 
+# Se enlaza el directorio entero para que termo-pack-lock.json caiga en el repo.
+# Symlink de la config de termo: dotfiles/termo -> ~/.config/termo.
+[group('ide')]
+termo-config:
+    @just _link "{{dots}}/termo" "{{termo_dir}}"
+
 # Reconcilia la config de Claude (settings, keybindings, agents, skills, commands).
 [group('ide')]
 claude:
@@ -78,7 +84,7 @@ claude:
 
 # --- Tema compartido ---------------------------------------------------
 
-# Cambia el tema de alacritty+ghostty+tmux+zellij+nvim a la vez (sin arg: muestra el activo).
+# Cambia el tema de alacritty+ghostty+tmux+zellij+nvim+termo a la vez (sin arg: muestra el activo).
 [group('ide')]
 theme slug="":
     #!/usr/bin/env bash
@@ -94,6 +100,7 @@ theme slug="":
         printf '  %-10s %s\n' tmux      "$(basename "$(readlink "$DOTS/tmux/theme.conf")" .conf)"
         printf '  %-10s %s\n' zellij    "$(sed -n 's/^theme "\(.*\)"/\1/p' "$DOTS/zellij/config.kdl" | head -1)"
         printf '  %-10s %s\n' nvim      "$(sed -n "s/^local slug = '\(.*\)'/\1/p" "$DOTS/nvim/lua/config/theme.lua" | head -1)"
+        printf '  %-10s %s\n' termo     "$(sed -n 's/^return "\(.*\)"/\1/p' "$DOTS/termo/lua/config/slug.lua" | head -1)"
         echo
         echo "Disponibles: $VALID"
         exit 0
@@ -104,14 +111,22 @@ theme slug="":
         *) echo "Tema desconocido: $slug" >&2; echo "Validos: $VALID" >&2; exit 1 ;;
     esac
 
+    # sed -i con sufijo es lo único que aceptan igual GNU (Linux) y BSD (macOS):
+    # `sed -i ''` es solo de macOS y en Linux toma '' como el script.
+    subst() { sed -i.bak "$1" "$2" && rm -f "$2.bak"; }
+
     ln -sfn "themes/$slug.toml" "$DOTS/alacritty/theme.toml"
-    sed -i '' "s/^theme = .*/theme = $slug/"            "$DOTS/ghostty/config"
+    subst "s/^theme = .*/theme = $slug/"            "$DOTS/ghostty/config"
     ln -sfn "themes/$slug.conf" "$DOTS/tmux/theme.conf"
-    sed -i '' "s/^theme \".*\"/theme \"$slug\"/"          "$DOTS/zellij/config.kdl"
-    sed -i '' "s/^local slug = '.*'/local slug = '$slug'/" "$DOTS/nvim/lua/config/theme.lua"
+    subst "s/^theme \".*\"/theme \"$slug\"/"          "$DOTS/zellij/config.kdl"
+    subst "s/^local slug = '.*'/local slug = '$slug'/" "$DOTS/nvim/lua/config/theme.lua"
+    printf 'return "%s"\n' "$slug" > "$DOTS/termo/lua/config/slug.lua"
 
     if command -v tmux >/dev/null 2>&1; then
         tmux source-file "$DOTS/tmux/theme.conf" 2>/dev/null || true
+    fi
+    if command -v termo >/dev/null 2>&1 && termo has-session 2>/dev/null; then
+        termo run-lua "package.loaded['config.slug'] = '$slug'; require('config.theme').apply('$slug')" || true
     fi
 
     echo "Tema: $slug"
@@ -120,7 +135,8 @@ theme slug="":
     echo "  tmux       recargado en caliente si hay una sesión activa"
     echo "  zellij     solo en sesiones nuevas (no recarga en caliente)"
     echo "  nvim       al reiniciar el editor"
+    echo "  termo      recargado en caliente si hay un servidor"
 
 # Aplica todas las configuraciones de editores de una vez.
 [group('ide')]
-configs: nvim-config ghostty-config alacritty-config tmux-config zellij-config claude
+configs: nvim-config ghostty-config alacritty-config tmux-config termo-config zellij-config claude

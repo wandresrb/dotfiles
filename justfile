@@ -26,6 +26,7 @@ ghostty_dir  := home / ".config" / "ghostty"
 alacritty_dir := home / ".config" / "alacritty"
 zellij_dir   := home / ".config" / "zellij"
 tmux_dir     := home / ".config" / "tmux"
+termo_dir    := home / ".config" / "termo"
 neovim_src   := env_var_or_default("NEOVIM_SRC_DIR", home / ".local" / "src" / "neovim")
 swiftly_home := env_var_or_default("SWIFTLY_HOME_DIR", home / ".local" / "share" / "swiftly")
 swiftly_bin  := swiftly_home / "bin"
@@ -81,11 +82,11 @@ info:
     echo "swift: $(which swift)"
     swiftly list
 
-# Estado de los symlinks de config (nvim, ghostty, alacritty, zellij, tmux, claude).
+# Estado de los symlinks de config (nvim, ghostty, alacritty, zellij, tmux, termo, claude).
 [group('status')]
 status:
     #!/usr/bin/env bash
-    for t in "{{nvim_dir}}" "{{ghostty_dir}}" "{{alacritty_dir}}" "{{zellij_dir}}" "{{tmux_dir}}" "{{claude_dir}}/settings.json"; do
+    for t in "{{nvim_dir}}" "{{ghostty_dir}}" "{{alacritty_dir}}" "{{zellij_dir}}" "{{tmux_dir}}" "{{termo_dir}}" "{{claude_dir}}/settings.json"; do
         echo "=== $t ==="
         ls -la "$t" 2>/dev/null || echo "  no existe"
     done
