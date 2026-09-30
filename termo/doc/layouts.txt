@@ -1,0 +1,12 @@
+LAYOUTS
+
+Un layout es la disposición de los panes de una ventana. Se guardan en
+~/.config/termo/layouts, o sea en dotfiles.
+
+  :layout save nombre     guardar la disposición actual
+  :layout load nombre     aplicarla
+  :layout list            menú de los guardados
+  :layout swap            rotar entre los guardados      (Space l)
+
+Para reorganizar sin guardar: en NORMAL, H J K L llevan el pane a un borde, x
+intercambia, r rota, = iguala. Ver también: normal, stacks.

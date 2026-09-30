@@ -1,0 +1,22 @@
+COPIAR Y PEGAR
+
+COPIAR
+  ratón       arrastrar en INSERT o en cualquier modo copia. Si el programa del
+              pane usa el ratón (nvim con mouse=a, Claude Code), Shift+arrastrar
+              usa la selección de la terminal.
+  V           VISUAL desde NORMAL: v, V, y (:help visual)
+  y p         copiar la ruta del pane
+  y b         copiar la rama de git
+  Y           copiar la pantalla visible
+  Space u     urls, rutas y hashes visibles: Ctrl-y copia
+
+Todo va al buffer de termo y al portapapeles de la terminal (OSC 52).
+
+PEGAR
+  p           en NORMAL pega el último buffer
+  P           elegir un buffer de una lista
+  clic medio  pega (con el ratón activo)
+  Space y     historial de copias con búsqueda y vista previa
+
+Sin portapapeles al pegar en otra aplicación: :checkhealth mira set-clipboard,
+las features de la terminal y wl-copy.

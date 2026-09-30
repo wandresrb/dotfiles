@@ -1,0 +1,26 @@
+SESIONES
+
+Space s abre la lista, un popup vertical como un picker de nvim. Tiene tres
+clases de entradas, cada una con su icono y su etiqueta:
+
+  activa      una sesión que está corriendo
+  guardada    la guardó resurrect y no está viva: al ir, se revive
+  proyecto    una carpeta de ~/repos sin sesión: al ir, se crea ahí
+
+  j k         bajar / subir       g G   primera / última
+  Enter  l    ir (cambia, revive o crea)
+  n           nueva sesión (pide el nombre)
+  x           cerrar la sesión (pide y; la actual no)
+  r           renombrar (solo las vivas)
+  d           olvidar una guardada
+  /           filtrar escribiendo      q Esc   salir
+
+Comandos:
+
+  :session            abre la lista
+  :b nombre           ir a una sesión (revive si está guardada)
+  :session new|kill|rename|list|saved|clean|del nombre
+  Space z             carpetas frecuentes (zoxide): sesión ahí
+
+Las carpetas de proyectos salen de ~/repos (profundidad 1, ver config/projects.lua).
+Ver también: resurrect.

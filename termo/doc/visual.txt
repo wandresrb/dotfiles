@@ -1,0 +1,15 @@
+VISUAL
+
+Es copy mode con teclas de vim. Entras con V desde NORMAL, con un arrastre del
+ratón, o con Space / (buscar en el scrollback) y sales con y o q. Si entraste
+desde NORMAL, vuelves a NORMAL.
+
+  v           empezar la selección       V   selección por líneas
+  y           copiar y salir             q   salir sin copiar
+  h j k l     mover el cursor            w b e   por palabras
+  0 $ ^       principio / fin de línea   g G   principio / fin del historial
+  Ctrl-u Ctrl-d   media página
+  / ?         buscar hacia delante / atrás      n N   siguiente / anterior
+
+Lo copiado va al buffer de termo y al portapapeles de la terminal (OSC 52).
+Historial de copias: Space y (:help pickers). Pegar: p en NORMAL.

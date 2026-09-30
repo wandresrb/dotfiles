@@ -1,0 +1,10 @@
+LOCKED
+
+Para un termo dentro de otro (por ejemplo por SSH). Con Ctrl-a el termo de fuera
+se quedaría el atajo y el de dentro nunca lo vería.
+
+  :locked     Ctrl-a deja de entrar a NORMAL y se reenvía al pane; el termo de
+              dentro lo recibe
+  Ctrl-Alt-a  desbloquear (o :unlocked)
+
+La barra muestra LOCKED en rojo mientras dure.

@@ -1,0 +1,20 @@
+modos         los modos: INSERT, NORMAL, VISUAL y el resto
+normal        NORMAL: las teclas de ventanas de nvim (Ctrl-w) sin repetir el Ctrl-w
+vim           contadores y registros
+leader        Space: el líder y todo lo que cuelga de él
+insert        INSERT: todo va al pane, solo Ctrl-a sale
+visual        VISUAL: seleccionar y copiar
+tab           TAB y gt gT: las ventanas de tmux son las tabs
+resize        RESIZE: cambiar el tamaño de los panes
+sesiones      sesiones vivas, guardadas y proyectos (Space s, :session, :b)
+floats        flotantes: ver/ocultar, crear varios, saltar, nombrar
+scratch       la terminal scratch (Space e): efímera
+pickers       los buscadores fzf: archivos, carpetas, scrollback, urls, panes
+copiar        copiar, pegar y el historial de copias
+comandos      los :comandos (:sp :vs :q :tabnew :b :colorscheme ...)
+temas         los temas de color (:theme, :colorscheme)
+stacks        panes apilados (Space a)
+layouts       layouts guardados (:layout save|load|list)
+resurrect     las sesiones se guardan y se reviven
+locked        LOCKED: un termo dentro de otro (:locked)
+checkhealth   qué herramientas hay y qué pasa si falta alguna

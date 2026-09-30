@@ -12,35 +12,52 @@
 local api = termo.api
 local util = require("config.util")
 local state = util.state
-local M = { delay = 500 }
+local M = { delay = 500, cancel_to = { ["mode-leader"] = "mode-normal" } }
 
 -- Fichas por tabla: grupos { título, { {tecla, texto, modo_destino?}, ... } }.
 -- Con modo_destino la entrada se dibuja como pastilla del color de ese modo.
 M.sheets = {
 	["mode-normal"] = {
-		{ "panes", {
+		{ "panes  (como Ctrl-w)", {
 			{ "hjkl", "mover el foco" }, { "s", "split abajo" }, { "v", "split derecha" },
-			{ "o O", "split y escribir" }, { "x", "cerrar pane" }, { "z", "zoom" },
-			{ "=", "igualar tamaños" }, { "a", "apilar" }, { "A", "siguiente en pila" },
+			{ "c q", "cerrar pane" }, { "o", "zoom (solo este)" }, { "=", "igualar tamaños" },
+			{ "w W", "siguiente/anterior" }, { "Tab", "último pane" },
 		} },
-		{ "flotantes", {
-			{ "f", "ver/ocultar flotantes" }, { "F", "pane → flotante" }, { "e", "terminal scratch" },
-			{ "m", "menú del pane" }, { "L", "rotar layout" },
+		{ "mover y tamaño", {
+			{ "HJKL", "pane al borde" }, { "x", "intercambiar" }, { "r R", "rotar" },
+			{ "T", "pane → tab nueva" }, { "+ -", "alto" }, { "< >", "ancho" }, { "_ |", "maximizar" },
 		} },
-		{ "copiar", { { "V", "visual" }, { "p", "pegar" }, { "P", "elegir buffer" } } },
+		{ "tabs", { { "gt", "siguiente" }, { "gT", "anterior" }, { "3gt", "ir a la tab 3" } } },
+		{ "como vim", {
+			{ "3j 2w 5+", "contador" }, { "\"a", "registro (p y Y V)" },
+		} },
+		{ "copiar", {
+			{ "V", "visual" }, { "p", "pegar" }, { "P", "elegir buffer" },
+			{ "yp", "copiar la ruta" }, { "yb", "copiar la rama" }, { "Y", "copiar la pantalla" },
+		} },
 		{ "modos", {
-			{ "t", "TAB", "mode-tab" }, { "r", "RESIZE", "mode-resize" },
-			{ "S", "SESSION", "mode-session" }, { "i", "INSERT", "root" },
+			{ "␣", "LEADER", "mode-leader" }, { "i", "INSERT", "root" },
 			{ "esc", "INSERT", "root" }, { "C-a", "último modo", "root" },
 		} },
-		{ "config", {
-			{ "R", "recargar config" }, { "␣", "paleta" }, { ":", "comando" },
-			{ "\\", "tabla prefix tmux" }, { "?", "esta ayuda" },
-		} },
+		{ "más", { { ":", "comando" }, { "\\", "tabla prefix tmux" }, { "?", "esta ayuda" } } },
 		{ "comandos  (:)", {
-			{ ":session", "sesiones" }, { ":theme", "tema" }, { ":layout", "save|load|list" },
-			{ ":locked", "termo anidado" }, { ":pop", "popup [cmd]" }, { ":float", "flotante [cmd]" },
+			{ ":sp :vs", "split" }, { ":q :only", "cerrar / zoom" }, { ":tabnew", "tab nueva" },
+			{ ":b", "ir a sesión" }, { ":colorscheme", "tema" }, { ":session", "sesiones" },
+			{ ":layout", "save|load|list" }, { ":locked", "termo anidado" }, { ":pop :float", "popup / flotante" },
 		} },
+	},
+	["mode-leader"] = {
+		{ "buscar  (fzf)", {
+			{ "o", "archivos" }, { "z", "carpetas" }, { "/", "scrollback" }, { "u", "urls, rutas, hashes" },
+			{ "b", "panes y flotantes" }, { "y", "historial de copias" }, { "␣ p", "paleta" },
+		} },
+		{ "sesiones y flotantes", {
+			{ "s", "sesiones" }, { "e", "scratch (se borra)" }, { "f", "ver/ocultar flotantes" },
+			{ "n", "otro flotante" }, { "Tab", "siguiente flotante" }, { "F", "pane ⇄ flotante" },
+		} },
+		{ "layout", { { "a", "apilar" }, { "A", "siguiente en pila" }, { "l", "rotar layouts" }, { "m", "menú del pane" } } },
+		{ "modos", { { "t", "TAB", "mode-tab" }, { "r", "RESIZE", "mode-resize" } } },
+		{ "ayuda", { { "H", "temas de :help" }, { "h ?", "teclas de NORMAL" }, { "R", "recargar config" }, { "esc", "cancelar" } } },
 	},
 	["mode-tab"] = {
 		{ "ir", { { "h l", "anterior/siguiente" }, { "1-9", "a la tab n.º" } } },
@@ -53,30 +70,15 @@ M.sheets = {
 		{ "modos", { { "esc", "NORMAL", "mode-normal" }, { "C-a", "NORMAL", "mode-normal" } } },
 		{ "más", { { "?", "esta ayuda" } } },
 	},
-	["mode-session"] = {
-		{ "qué es cada una", {
-			{ util.icons.live, "sesión activa" },
-			{ util.icons.saved, "guardada: se revive al ir" },
-			{ util.icons.project, "carpeta de ~/repos sin sesión" },
-		} },
-		{ "lista", { { "j k", "← →" }, { "g G", "primera/última" }, { "/", "buscar" } } },
-		{ "sesión", {
-			{ "⏎ l", "ir" }, { "n", "nueva" }, { "x", "cerrar" },
-			{ "r", "renombrar" }, { "d", "olvidar guardada" },
-		} },
-		{ "modos", { { "esc", "NORMAL", "mode-normal" }, { "C-a", "NORMAL", "mode-normal" } } },
-		{ "más", { { "?", "esta ayuda" } } },
-	},
 }
 
 -- Una línea arriba de la ficha: para qué sirve el modo y cómo salir.
 M.intro = {
-	["mode-normal"] = "Manejas panes y ventanas. Te quedas aquí hasta salir: encadena acciones. " ..
+	["mode-normal"] = "Las teclas de ventanas de nvim (Ctrl-w) sin repetir el Ctrl-w; Space abre el resto. " ..
 	    "esc → INSERT · C-a → último modo",
 	["mode-tab"] = "Las tabs son las ventanas de la sesión (línea de arriba, a la derecha). esc → NORMAL",
 	["mode-resize"] = "Cambia el tamaño del pane activo. esc → NORMAL",
-	["mode-session"] = "Abajo, la lista: sesiones activas, guardadas por resurrect y carpetas de ~/repos. " ..
-	    "Elige con j/k y ⏎ te lleva: cambia, revive o crea la sesión. esc → NORMAL",
+	["mode-leader"] = "Space: lo que no cabe en una tecla de NORMAL. Una tecla y vuelves a NORMAL.",
 }
 
 -- --- Dibujo ------------------------------------------------------------------
@@ -248,6 +250,11 @@ function M.open(key_table, client, size)
 			os.remove(out)
 			local back = "switch-client -c " .. util.quote(client) .. " -T " .. key_table ..
 			    " ; refresh-client -S -t " .. util.quote(client)
+			-- En las tablas de una sola tecla (Space) Esc cancela del todo.
+			if k == "Escape" and M.cancel_to[key_table] then
+				return termo.cmd("switch-client -c " .. util.quote(client) .. " -T " ..
+				    M.cancel_to[key_table] .. " ; refresh-client -S -t " .. util.quote(client))
+			end
 			if k == nil or k == "" or k == "Escape" or k == "?" then
 				return termo.cmd(back)
 			end

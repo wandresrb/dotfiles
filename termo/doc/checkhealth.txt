@@ -1,0 +1,19 @@
+CHECKHEALTH
+
+:checkhealth abre un informe, como el de nvim:
+
+  - herramientas externas (fzf, fd, bat, zoxide, rg, git, wl-copy, xdg-open,
+    less, nvim, lazygit, delta): cuáles hay, qué habilita cada una y qué pasa
+    sin ella
+  - portapapeles y terminal: set-clipboard, copy-command, mouse, TERM y features
+    del cliente, WAYLAND_DISPLAY del servidor
+  - configuración: carpeta, tema, mode-keys, doc/
+
+Todo tiene alternativa: sin fzf no hay pickers pero la paleta y las sesiones
+siguen; sin fd el picker de archivos no lista nada.
+
+El PATH que se mira es el que tenía el servidor al arrancar. Una herramienta
+recién instalada no aparece hasta reiniciarlo: termo kill-server y volver a
+entrar (resurrect guarda las sesiones).
+
+Instalar todo: `just cli` en dotfiles (y `just lazygit` en Linux).

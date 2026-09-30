@@ -1,304 +1,248 @@
--- Modo SESSION: S en NORMAL (o :session sin argumentos). La segunda línea de
--- estado es la lista de sesiones vivas, guardadas por resurrect y proyectos
--- sin sesión (cada tipo con su icono), navegable con j/k. Misma gramática que TAB:
--- n nueva, x cerrar, r renombrar; Enter va, Esc vuelve a NORMAL.
-local api = termo.api
+-- Sesiones: Space s en NORMAL (o :session sin argumentos). Un popup con la lista
+-- vertical de sesiones vivas, guardadas por resurrect y proyectos sin sesión,
+-- como un picker de nvim: j baja, k sube, ⏎ va. n nueva, x cerrar, r renombrar,
+-- d olvidar, / filtrar, q o Esc salen.
+--
+-- El popup es un script de bash que lleva el cursor y los prompts (nueva,
+-- renombrar, confirmar, filtrar). Lo que necesita tmux lo escribe en un
+-- archivo y lo ejecuta Lua al cerrarse el popup, que se vuelve a abrir tras
+-- cerrar, renombrar, olvidar o crear.
 local util = require("config.util")
 local projects = require("config.projects")
 local quote = util.quote
-local M = { items = {}, view = {}, sel = 1, filter = "" }
+local M = { items = {} }
 
--- Qué hay en la lista y qué muestra según el filtro de /.
-local function apply_filter()
-	local view = {}
-	if M.filter == "" then
-		for _, item in ipairs(M.items) do
-			view[#view + 1] = item
-		end
-	else
-		local scored = {}
-		for i, item in ipairs(M.items) do
-			local score = api.fuzzy(M.filter, item.name)
-			if score then
-				scored[#scored + 1] = { item = item, score = score, order = i }
-			end
-		end
-		table.sort(scored, function(a, b)
-			if a.score ~= b.score then
-				return a.score > b.score
-			end
-			return a.order < b.order
-		end)
-		for _, s in ipairs(scored) do
-			view[#view + 1] = s.item
-		end
-	end
-	M.view = view
-	M.sel = math.max(1, math.min(M.sel, #view))
+local PICKER = [==[
+rows=$1; out=$2; sel=${3:-1}; current=$4
+mapfile -t all < "$rows"
+view=("${all[@]}"); filter=""; top=0; msg=""
+ACC=$'\033[38;2;'"$5"m; MUT=$'\033[38;2;'"$6"m
+printf '\033[?25l'
+trap 'printf "\033[?25h"' EXIT
+size() { read -r R C < <(stty size); vis=$((R - 4)); }
+fld() { IFS=$'\t' read -r "$2" "$3" "$4" <<<"${view[$1]}"; }
+render() {
+	size
+	local n=${#view[@]} i kind name text
+	((sel > n)) && sel=$n; ((sel < 1)) && sel=1
+	((sel - 1 < top)) && top=$((sel - 1))
+	((sel - 1 >= top + vis)) && top=$((sel - vis))
+	printf '\033[H\033[J'
+	if ((n == 0)); then printf '\n %ssin coincidencias\033[39m\n' "$MUT"; fi
+	for ((i = top; i < top + vis && i < n; i++)); do
+		fld $i kind name text
+		if ((i + 1 == sel)); then printf ' \033[7m%s\033[27m\n' "$text"; else printf ' %s\n' "$text"; fi
+	done
+	printf '\033[%d;1H\033[K' $((R - 1))
+	if [[ -n $msg ]]; then printf ' %s%s\033[39m' "$MUT" "$msg"; msg=""
+	else printf ' %s⏎\033[39m ir  %sn\033[39m nueva  %sx\033[39m cerrar  %sr\033[39m renombrar  %sd\033[39m olvidar  %s/\033[39m buscar  %sq\033[39m salir' \
+		"$ACC" "$ACC" "$ACC" "$ACC" "$ACC" "$ACC" "$ACC"; fi
+	[[ -n $filter ]] && printf '\033[%d;1H\033[K %s/%s\033[39m' "$R" "$ACC" "$filter"
+}
+ask() {
+	printf '\033[%d;1H\033[K\033[?25h' "$R"
+	IFS= read -re -p " $1" -i "$2" REPLY
+	printf '\033[?25l'
+}
+finish() { printf '%s' "$1" > "$out"; exit 0; }
+filt() {
+	local re="" c i q=${filter,,}
+	q=${q//[^a-z0-9_-]/}
+	for ((i = 0; i < ${#q}; i++)); do re+="${q:i:1}.*"; done
+	view=(); local line kind name text
+	for line in "${all[@]}"; do
+		IFS=$'\t' read -r kind name text <<<"$line"
+		[[ -z $re || ${name,,} =~ $re ]] && view+=("$line")
+	done
+	sel=1; top=0
+}
+while :; do
+	render
+	IFS= read -rsn1 k || break
+	if [[ $k == $'\e' ]]; then
+		IFS= read -rsn2 -t 0.02 rest; k+=$rest
+		[[ $k == $'\e' ]] && k=ESC
+	fi
+	n=${#view[@]}
+	case "$k" in
+	j | $'\e[B') ((sel < n)) && ((sel++)) ;;
+	k | $'\e[A') ((sel > 1)) && ((sel--)) ;;
+	g) sel=1 ;;
+	G) sel=$n ;;
+	q | ESC) [[ -n $filter ]] && { filter=""; filt; } || exit 0 ;;
+	'' | l) ((n > 0)) && { fld $((sel - 1)) kind name text; finish "go	$name"; } ;;
+	n) ask "nueva sesión: " ""; [[ -n $REPLY ]] && finish "new	$REPLY" ;;
+	x)
+		((n > 0)) || continue; fld $((sel - 1)) kind name text
+		if [[ $kind != live ]]; then msg="solo se cierran las vivas"
+		elif [[ $name == "$current" ]]; then msg="estás en $name; cámbiate antes de cerrarla"
+		else
+			printf '\033[%d;1H\033[K ¿Cerrar %s? (y/N) ' "$R" "$name"; IFS= read -rsn1 a
+			[[ $a == y ]] && finish "kill	$name"
+		fi ;;
+	r)
+		((n > 0)) || continue; fld $((sel - 1)) kind name text
+		if [[ $kind != live ]]; then msg="solo se renombran las vivas"
+		else ask "renombrar: " "$name"; [[ -n $REPLY && $REPLY != "$name" ]] && finish "rename	$name	$REPLY"; fi ;;
+	d)
+		((n > 0)) || continue; fld $((sel - 1)) kind name text
+		if [[ $kind != saved ]]; then msg="solo se olvidan las guardadas"; else finish "forget	$name"; fi ;;
+	/) ask "/" "$filter"; filter=$REPLY; filt ;;
+	esac
+done
+]==]
+
+local function rgb(hex)
+	return tonumber(hex:sub(2, 3), 16) .. ";" .. tonumber(hex:sub(4, 5), 16) .. ";" .. tonumber(hex:sub(6, 7), 16)
 end
 
--- Redibujar la barra del cliente que abrió el modo. Con -c porque desde un
--- callback de termo.system no hay cliente por defecto.
-local function redraw()
-	if M.client then
-		termo.cmd("refresh-client -S -t " .. quote(M.client))
-	end
+local function fg(hex)
+	return "\27[38;2;" .. rgb(hex) .. "m"
 end
 
-local function select_name(name)
-	for i, item in ipairs(M.view) do
+local function width(s)
+	return select(2, s:gsub("[^\128-\191]", ""))
+end
+
+local KIND = { live = "activa", saved = "guardada", new = "proyecto" }
+
+-- Una fila: kind, nombre y el texto ya pintado, del mismo ancho todas para que
+-- lo elegido (reverse) sea un bloque.
+local function render_rows(items, current, p)
+	local icons = util.icons
+	local marks = {
+		live = fg(p.green) .. icons.live,
+		saved = fg(p.yellow) .. icons.saved,
+		new = fg(p.muted) .. icons.project,
+	}
+	local name_w = 0
+	for _, item in ipairs(items) do
+		name_w = math.max(name_w, width(item.name))
+	end
+	local lines = {}
+	for _, item in ipairs(items) do
+		local name = item.name == current and ("\27[1m" .. item.name .. "\27[22m") or item.name
+		local text = " " .. marks[item.kind] .. "\27[39m " .. name .. (" "):rep(name_w - width(item.name)) ..
+		    "  " .. fg(p.muted) .. KIND[item.kind] .. (" "):rep(8 - width(KIND[item.kind])) .. "\27[39m "
+		lines[#lines + 1] = item.kind .. "\t" .. item.name .. "\t" .. text
+	end
+	return lines, name_w
+end
+
+local function find(name)
+	for _, item in ipairs(M.items) do
 		if item.name == name then
-			M.sel = i
-			return
+			return item
 		end
 	end
 end
 
--- Relee sesiones y proyectos y mantiene elegida la misma si sigue ahí.
-function M.reload(keep)
-	projects.scan(function(items)
-		M.items = items
-		apply_filter()
-		select_name(keep or M.current)
-		redraw()
-	end)
+local function to_root()
+	return "switch-client -c " .. quote(M.client) .. " -T root"
 end
 
-function M.open()
-	M.client = termo.eval("#{client_name}")
-	-- Medido ahora: la ficha de ayuda se arma desde el callback de find, sin cliente.
-	M.size = { tonumber(termo.eval("#{client_width}")) or 80, tonumber(termo.eval("#{client_height}")) or 24 }
-	M.current = termo.eval("#{session_name}")
-	M.filter = ""
-	projects.scan(function(items)
-		M.items = items
-		apply_filter()
-		M.sel = 1
-		select_name(M.current)
-		termo.cmd("switch-client -c " .. quote(M.client) .. " -T mode-session")
-		require("config.whichkey").arm("mode-session", M.client, M.size)
-	end)
+local function to_normal()
+	termo.cmd("switch-client -c " .. quote(M.client) .. " -T mode-normal")
 end
 
-local function selected()
-	return M.view[M.sel]
-end
-
-function M.move(delta)
-	if #M.view > 0 then
-		M.sel = (M.sel - 1 + delta) % #M.view + 1
-	end
-	redraw()
-end
-
-function M.edge(last)
-	M.sel = last and #M.view or 1
-	redraw()
-end
-
--- Ir: viva → cambia; guardada → la revive y cambia; proyecto → la crea en su
--- directorio y cambia. Después, INSERT.
-function M.go()
-	local item = selected()
-	if item == nil then
-		return termo.cmd("switch-client -T root")
-	end
-	if item.kind == "saved" then
-		local ok, err = termo.session.revive(item.name)
-		if not ok then
-			return termo.ui.message("sesión: %s", tostring(err))
+-- Ejecuta lo que pidió el popup. Tras cerrar, renombrar, olvidar o crear se
+-- vuelve a abrir la lista con la sesión afectada elegida.
+local function act(line)
+	local action, a, b = line:match("^([^\t]*)\t?([^\t]*)\t?([^\t]*)")
+	local item = find(a)
+	if action == "go" and item then
+		if item.kind == "saved" then
+			local ok, err = termo.session.revive(item.name)
+			if not ok then
+				to_normal()
+				return termo.ui.message("sesión: %s", tostring(err))
+			end
+		elseif item.kind == "new" then
+			termo.cmd("new-session -d -s " .. quote(item.name) .. " -c " .. quote(item.dir))
 		end
-	elseif item.kind == "new" then
-		termo.cmd("new-session -d -s " .. quote(item.name) .. " -c " .. quote(item.dir))
-	end
-	termo.cmd("switch-client -t " .. quote("=" .. item.name) .. " ; switch-client -T root")
-end
-
-function M.new()
-	termo.ui.prompt("nueva sesión: ", function(text, done)
-		if done ~= true or text == nil or text == "" then
-			return
-		end
-		local name = text:gsub("[.:]", "_")
+		termo.cmd("switch-client -c " .. quote(M.client) .. " -t " .. quote("=" .. item.name) .. " ; " .. to_root())
+	elseif action == "new" then
+		local name = a:gsub("[.:]", "_")
 		termo.cmd("new-session -d -s " .. quote(name) .. " -c " .. quote(os.getenv("HOME")) ..
-		    " ; switch-client -t " .. quote("=" .. name) .. " ; switch-client -T root")
-	end)
-end
-
--- Cerrar la viva elegida. La actual no: con detach-on-destroy el cliente se
--- desconectaría. resurrect conserva su archivo, así que queda como guardada.
-function M.kill()
-	local item = selected()
-	if item == nil or item.kind ~= "live" then
-		return termo.ui.message("sesión: solo se cierran las vivas (%s)", util.icons.live)
-	end
-	if item.name == M.current then
-		return termo.ui.message("sesión: estás en %s; cámbiate antes de cerrarla", item.name)
-	end
-	termo.ui.confirm("¿Cerrar la sesión " .. item.name .. "?", function(yes)
-		if yes then
-			termo.cmd("kill-session -t " .. quote("=" .. item.name))
-			M.reload()
-		end
-	end)
-end
-
-function M.rename()
-	local item = selected()
-	if item == nil or item.kind ~= "live" then
-		return termo.ui.message("sesión: solo se renombran las vivas (%s)", util.icons.live)
-	end
-	termo.ui.prompt("renombrar: ", function(text, done)
-		if done ~= true or text == nil or text == "" or text == item.name then
-			return
-		end
-		local name = text:gsub("[.:]", "_")
+		    " ; switch-client -c " .. quote(M.client) .. " -t " .. quote("=" .. name) .. " ; " .. to_root())
+	elseif action == "kill" and item then
+		termo.cmd("kill-session -t " .. quote("=" .. item.name))
+		termo.defer(150, function()
+			M.open(nil, M.client, M.size)
+		end)
+	elseif action == "rename" and item then
+		local name = b:gsub("[.:]", "_")
 		termo.cmd("rename-session -t " .. quote("=" .. item.name) .. " -- " .. quote(name))
 		if item.name == M.current then
 			M.current = name
 		end
-		M.reload(name)
-	end, { input = item.name })
-end
-
--- Olvidar una guardada: borra su archivo de resurrect.
-function M.forget()
-	local item = selected()
-	if item == nil or item.kind ~= "saved" then
-		return termo.ui.message("sesión: solo se olvidan las guardadas (%s)", util.icons.saved)
+		termo.defer(150, function()
+			M.open(name, M.client, M.size)
+		end)
+	elseif action == "forget" and item then
+		termo.session.del(item.name)
+		termo.defer(50, function()
+			M.open(nil, M.client, M.size)
+		end)
+	else
+		to_normal()
 	end
-	termo.session.del(item.name)
-	M.reload()
 end
 
--- / filtra escribiendo; Enter deja el filtro, Esc lo quita.
-function M.search()
-	termo.ui.prompt("/", function(text, done)
-		M.filter = text or ""
-		apply_filter()
-		if text ~= nil and done ~= true then
-			M.sel = 1
+-- client y size solo los pasa la reapertura: desde un temporizador no hay
+-- cliente y #{client_name} no dice nada.
+function M.open(keep, client, size)
+	if client == nil then
+		M.client = termo.eval("#{client_name}")
+		M.size = { tonumber(termo.eval("#{client_width}")) or 80, tonumber(termo.eval("#{client_height}")) or 24 }
+		M.current = termo.eval("#{session_name}")
+	end
+	projects.scan(function(items)
+		M.items = items
+		local p = util.state.palette or require("themes.kanagawa")
+		local lines, name_w = render_rows(items, M.current, p)
+		local rows_file, out = os.tmpname(), os.tmpname()
+		local f = io.open(rows_file, "w")
+		if f == nil then
+			return
 		end
-	end, { incremental = true, input = M.filter })
-end
-
--- Columnas que ocupa un texto de la barra: sin los #[estilos] y contando
--- caracteres UTF-8, no bytes (los iconos y ⏎ son de tres).
-local function width(s)
-	local plain = s:gsub("#%[[^%]]*%]", "")
-	return select(2, plain:gsub("[^\128-\191]", ""))
-end
-
--- Qué es cada grupo de la lista: sin esto, al entrar no se distingue una
--- sesión de una carpeta de ~/repos.
-M.groups = { live = "activas", saved = "guardadas", new = "proyectos" }
-
--- La línea 2 en SESSION: la lista a la izquierda, las teclas a la derecha. La
--- lista enseña las que caben en el ancho del cliente, alrededor de la elegida.
-function M.line(p, render)
-	local statusline = require("config.statusline")
-	local cols = tonumber(termo.eval("#{client_width}")) or 80
-	local wide = cols >= statusline.info_min_width
-	-- El │ final separa las teclas de la rama, carpeta y hora que van detrás,
-	-- cuando el cliente es lo bastante ancho para dibujarlas. Con la ficha de
-	-- ayuda abierta las teclas no se repiten aquí.
-	local keys = ""
-	if not util.state.wk_open then
-		keys = render({
-			{ { "⏎", "ir" }, { "n", "nueva" }, { "x", "cerrar" }, { "r", "renombrar" }, { "d", "olvidar" } },
-			{ { "/", "buscar" }, { "?", "ayuda" } },
+		f:write(table.concat(lines, "\n"), "\n")
+		f:close()
+		os.remove(out)
+		local sel = 1
+		for i, item in ipairs(items) do
+			if item.name == (keep or M.current) then
+				sel = i
+			end
+		end
+		local cols, rows = M.size[1], M.size[2]
+		local w = math.min(math.max(name_w + 20, 50), cols - 4)
+		local h = math.min(#items + 4, rows - 4)
+		termo.ui.popup({
+			cmd = { "bash", "-c", PICKER, "sessions", rows_file, out, tostring(sel), M.current,
+			    rgb(p.accent), rgb(p.muted) },
+			w = w,
+			h = math.max(h, 6),
+			x = math.floor((cols - w) / 2),
+			y = math.floor((rows - math.max(h, 6)) / 2),
+			title = " SESSION ",
+			client = M.client,
+			on_close = function()
+				local r = io.open(out)
+				local line = r and r:read("*a") or ""
+				if r then
+					r:close()
+				end
+				os.remove(rows_file)
+				os.remove(out)
+				act(line)
+			end,
 		})
-	end
-	keys = keys .. ((wide and keys ~= "") and (" #[fg=" .. p.surface .. "]│#[default] ") or " ")
-	local icons = util.icons
-	local marks = {
-		live = "#[fg=" .. p.green .. "]" .. icons.live,
-		saved = "#[fg=" .. p.yellow .. "]" .. icons.saved,
-		new = "#[fg=" .. p.muted .. "]" .. icons.project,
-	}
-	-- Etiqueta del grupo delante de su primer elemento. Con filtro no: el
-	-- orden es por coincidencia y los grupos se mezclan; quedan los iconos.
-	local function group_label(i)
-		local kind = M.view[i].kind
-		if M.filter ~= "" or (i > 1 and M.view[i - 1].kind == kind) then
-			return ""
-		end
-		local sep = i > 1 and ("#[fg=" .. p.surface .. "]│ ") or ""
-		return sep .. "#[fg=" .. p.muted .. ",italics]" .. M.groups[kind] .. "#[noitalics,default] "
-	end
-	local function cell(i)
-		local item = M.view[i]
-		local name = item.name == M.current and ("#[bold]" .. item.name .. "#[nobold]") or item.name
-		local text = marks[item.kind] .. "#[default] " .. name
-		if i == M.sel then
-			return group_label(i) .. "#[reverse] " .. text .. " #[noreverse]"
-		end
-		return group_label(i) .. " " .. text .. " "
-	end
-
-	local head = ""
-	if M.filter ~= "" then
-		head = "#[fg=" .. p.accent .. "]/" .. M.filter .. "#[default] "
-	end
-	if #M.view == 0 then
-		return head .. "#[fg=" .. p.muted .. "]sin coincidencias#[default]#[align=right]" .. keys
-	end
-
-	-- "SESSION " a la izquierda, las teclas a la derecha, ‹ › y un margen; y si
-	-- el cliente es ancho, la rama, carpeta y hora (config.statusline) también
-	-- van a la derecha.
-	local info = wide and width(termo.eval(statusline.info(p))) + 2 or 0
-	local avail = cols - 9 - width(keys) - width(head) - info - 6
-	local first, last = M.sel, M.sel
-	local used = width(cell(M.sel))
-	local grew = true
-	while grew do
-		grew = false
-		if last < #M.view and used + width(cell(last + 1)) + 1 <= avail then
-			last = last + 1
-			used = used + width(cell(last)) + 1
-			grew = true
-		end
-		if first > 1 and used + width(cell(first - 1)) + 1 <= avail then
-			first = first - 1
-			used = used + width(cell(first)) + 1
-			grew = true
-		end
-	end
-
-	local parts = {}
-	parts[#parts + 1] = first > 1 and ("#[fg=" .. p.muted .. "]‹#[default]") or " "
-	for i = first, last do
-		parts[#parts + 1] = cell(i)
-	end
-	if last < #M.view then
-		parts[#parts + 1] = "#[fg=" .. p.muted .. "]›#[default]"
-	end
-	return head .. table.concat(parts, " ") .. "#[align=right]" .. keys
+	end)
 end
-
-termo.mode.define("session", {
-	keys = {
-		-- j a la izquierda, k a la derecha.
-		j = { function() M.move(-1) end, "left" },
-		k = { function() M.move(1) end, "right" },
-		g = { function() M.edge(false) end, "first" },
-		G = { function() M.edge(true) end, "last" },
-		Enter = { function() M.go() end, "go", once = true },
-		l = { function() M.go() end, "go", once = true },
-		n = { function() M.new() end, "new" },
-		x = { function() M.kill() end, "kill" },
-		r = { function() M.rename() end, "rename" },
-		d = { function() M.forget() end, "forget" },
-		["/"] = { function() M.search() end, "search" },
-		["?"] = { function() require("config.whichkey").show("mode-session") end, "help" },
-	},
-})
-termo.keymap.set("mode-session", "Escape", util.to_normal("mode-session"), { note = "back" })
-termo.keymap.set("mode-session", "C-a", util.to_normal("mode-session"), { note = "normal" })
 
 termo.command.define("project", function()
 	M.open()
-end, { nargs = 0, desc = "Sesiones y proyectos  (S)" })
+end, { nargs = 0, desc = "Sesiones y proyectos  (Space s)" })
 
 return M

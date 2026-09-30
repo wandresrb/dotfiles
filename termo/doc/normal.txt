@@ -1,0 +1,46 @@
+NORMAL
+
+Ctrl-a desde INSERT. Las teclas son las de ventanas de nvim (Ctrl-w + tecla),
+sin repetir el Ctrl-w. Te quedas en NORMAL: encadena acciones. Esc o i vuelve a
+INSERT.
+
+FOCO
+  h j k l     pane a la izquierda, abajo, arriba, derecha
+  w  W        siguiente / anterior pane
+  Tab         el último pane (Ctrl-w p en nvim; p aquí es pegar)
+
+PANES
+  s           split abajo         v   split a la derecha
+  c  q        cerrar el pane
+  o           zoom (Ctrl-w o cierra los demás; el zoom se deshace)
+  =           igualar tamaños
+  x           intercambiar con el siguiente
+  r  R        rotar los panes
+  T           pane a una tab nueva
+
+MOVER Y TAMAÑO
+  H J K L     llevar el pane al borde izquierdo / abajo / arriba / derecho
+  + -         más alto / más bajo         < >   más ancho / más estrecho
+  _  |        maximizar alto / ancho
+
+TABS
+  gt  gT      tab siguiente / anterior       3gt  ir a la tab 3
+
+COMO VIM  (:help vim)
+  3j 2w 5+    un número repite la acción     3p   pegar 3 veces
+  "a          registro para p, yp, yb, Y, V
+
+COPIAR
+  V           VISUAL      y p  copiar la ruta      y b  copiar la rama
+  Y           copiar la pantalla visible
+  p           pegar       P    elegir un buffer
+
+OTROS
+  Space       el líder (:help leader)
+  :           línea de comandos (:help comandos)
+  ?           ficha con las teclas       \   la tabla prefix de tmux
+  i  Esc      INSERT                     Ctrl-a  último modo
+
+El ratón funciona en NORMAL: arrastrar copia, la rueda hace scroll, clic elige
+pane. Si el programa del pane usa el ratón, Shift+arrastrar usa la selección
+de la terminal.

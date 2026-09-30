@@ -16,7 +16,10 @@ local modes = {
 	["mode-normal"] = { "NORMAL", "blue" },
 	["mode-tab"] = { "TAB", "cyan" },
 	["mode-resize"] = { "RESIZE", "yellow" },
-	["mode-session"] = { "SESSION", "accent" },
+	["mode-leader"] = { "SPACE", "accent" },
+	["mode-g"] = { "g", "blue" },
+	["mode-reg"] = { '"', "magenta" },
+	["mode-yank"] = { "y", "magenta" },
 	prefix = { "TMUX", "fg" },
 }
 
@@ -98,15 +101,9 @@ termo.mode.line = function(key_table)
 		key = state.locked and "locked" or api.eval("#{pane_in_mode}") == "1" and "visual" or "root"
 	end
 	local color = p[M.mode_of(key_table, key == "visual")[2]]
-	-- Con la ficha de ayuda abierta la barra no repite sus teclas; SESSION sí
-	-- se dibuja porque la lista es lo que se está eligiendo.
-	if state.wk_open and key_table ~= "mode-session" then
+	-- Con la ficha de ayuda abierta la barra no repite sus teclas.
+	if state.wk_open then
 		return ""
-	end
-	if key_table == "mode-session" then
-		return require("config.sessions").line(p, function(groups)
-			return M.render(groups, color)
-		end)
 	end
 	if M.hints[key] then
 		return M.render(M.hints[key], color)
@@ -118,6 +115,13 @@ end
 -- cuántos flotantes tiene escondidos esta ventana.
 termo.format.add("ctx", function()
 	local p, icons, parts = palette(), util.icons, {}
+	-- Lo pendiente de vim: el contador (3 de 3j) y el registro ("a).
+	local client = api.eval("#{client_name}")
+	local count = require("config.counts").peek(client)
+	local reg = require("config.registers").peek(client)
+	if count or reg then
+		parts[#parts + 1] = "#[fg=" .. p.yellow .. ",bold]" .. (reg and ('"' .. reg) or "") .. (count or "") .. "#[nobold]"
+	end
 	if api.eval("#{client_key_table}") == "mode-normal" then
 		local back = api.get_option("@normal_back") or "root"
 		local color, label = M.color(back)
@@ -150,6 +154,8 @@ local function git_head(dir)
 		dir = dir:match("^(.*)/[^/]*$")
 	end
 end
+
+M.git_head = git_head
 
 termo.format.add("git_branch", function()
 	local branch = git_head(api.eval("#{pane_current_path}"))

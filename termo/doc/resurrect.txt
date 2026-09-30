@@ -1,0 +1,16 @@
+RESURRECT
+
+termo guarda tus sesiones (ventanas, panes, carpetas, layout, qué corría) y las
+revive, como Zellij. Nada se restaura solo al arrancar: una sesión guardada que
+no corre está "guardada" hasta que la revives.
+
+  Space s     las guardadas salen con su icono; Enter la revive
+  :b nombre   la revive y va
+  d           en la lista, olvidar una guardada (borra su archivo)
+  :session saved | clean | del nombre
+
+Cerrar una sesión (x) conserva su archivo: queda como guardada. Se escribe cada
+30 s si algo cambió, y al salir el servidor. Los comandos vuelven escritos, sin
+Enter, para que decidas si repetirlos; las pantallas vuelven como estaban.
+
+Una sesión con la opción `resurrect off` (como _floats) no se guarda.

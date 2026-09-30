@@ -12,27 +12,54 @@ termo.palette.setup({})
 local keys = {
 	{ "Split abajo  (s)", "split-window -v" .. here },
 	{ "Split a la derecha  (v)", "split-window -h" .. here },
-	{ "Split abajo y escribir  (o)", "split-window -v" .. here .. " ; switch-client -T root" },
-	{ "Split a la derecha y escribir  (O)", "split-window -h" .. here .. " ; switch-client -T root" },
-	{ "Apilar pane  (a)", "stack-pane" },
-	{ "Siguiente en la pila  (A)", "stack-pane -n" },
+	{ "Split abajo y escribir", "split-window -v" .. here .. " ; switch-client -T root" },
+	{ "Split a la derecha y escribir", "split-window -h" .. here .. " ; switch-client -T root" },
+	{ "Apilar pane  (Space a)", "stack-pane" },
+	{ "Siguiente en la pila  (Space A)", "stack-pane -n" },
 	{ "Igualar panes  (=)", "select-layout -E" },
-	{ "Zoom  (z)", "resize-pane -Z" },
-	{ "Flotantes: mostrar/ocultar  (f)", function()
+	{ "Zoom  (o)", "resize-pane -Z" },
+	{ "Flotantes: mostrar/ocultar  (Space f)", function()
 		require("config.floats").toggle()
 	end },
-	{ "Pane flotante/en el layout  (F)", "if -F '#{pane_floating_flag}' { join-pane -h -t '{top-left}' } { break-pane -W }" },
-	{ "Rotar layouts guardados  (L)", function()
+	{ "Pane flotante/en el layout  (Space F)", "if -F '#{pane_floating_flag}' { join-pane -h -t '{top-left}' } { break-pane -W }" },
+	{ "Rotar layouts guardados  (Space l)", function()
 		M.layout_swap()
 	end },
-	{ "Terminal scratch en popup  (e)", function()
+	{ "Terminal scratch en popup  (Space e)", function()
 		M.scratch()
 	end },
-	{ "Menú del pane  (m)", function()
+	{ "Menú del pane  (Space m)", function()
 		M.pane_menu()
 	end },
+	{ "Buscar archivos  (Space o)", function()
+		require("config.pickers").files()
+	end },
+	{ "Buscar carpetas  (Space z)", function()
+		require("config.pickers").dirs()
+	end },
+	{ "Buscar en el scrollback  (Space /)", function()
+		require("config.pickers").scrollback()
+	end },
+	{ "URLs, rutas y hashes del pane  (Space u)", function()
+		require("config.pickers").find()
+	end },
+	{ "Panes y flotantes  (Space b)", function()
+		require("config.pickers").panes()
+	end },
+	{ "Historial de copias  (Space y)", function()
+		require("config.pickers").buffers()
+	end },
+	{ "Otro flotante  (Space n)", function()
+		require("config.floats").new()
+	end },
+	{ "Ayuda: temas  (Space H)", function()
+		require("config.help").open()
+	end },
+	{ "Health: qué herramientas hay  (:checkhealth)", function()
+		require("config.health").open()
+	end },
 	{ "Tabla prefix de tmux  (\\)", "switch-client -T prefix" },
-	{ "Recargar init.lua  (R)", "run-lua -f '" .. util.init .. "'" },
+	{ "Recargar init.lua  (Space R)", "run-lua -f '" .. util.init .. "'" },
 	-- termo.session la añade al arrancar, pero util.reset() vacía la paleta.
 	{ "Sesiones guardadas: revivir  (:session saved)", function()
 		termo.session.menu()
@@ -57,7 +84,7 @@ function M.popup(cmd)
 		w = w,
 		h = h,
 		cwd = termo.eval("#{pane_current_path}"),
-		title = cmd and (" " .. cmd .. " ") or " scratch ",
+		title = cmd and (" " .. cmd .. " · se cierra al salir ") or " scratch · se borra al salir · Ctrl-d cierra ",
 	})
 end
 
@@ -74,7 +101,7 @@ function M.pane_menu()
 			{ "Flotante / al layout", "f", "if -F '#{pane_floating_flag}' { join-pane -h -t '{top-left}' } { break-pane -W }" },
 			{ "Apilar", "a", "stack-pane" },
 			{ "Zoom", "z", "resize-pane -Z" },
-			{ "Renombrar", "r", "command-prompt -I '#{pane_title}' 'select-pane -T -- %%'" },
+			{ "Renombrar", "r", [[command-prompt -I '#{pane_title}' 'select-pane -T "%%"']] },
 			{},
 			{ "Cerrar", "x", function()
 				termo.ui.confirm("¿Cerrar el pane?", function(yes)

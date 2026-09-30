@@ -1,0 +1,19 @@
+INSERT
+
+El modo por defecto. Todo lo que tecleas va al pane: tu shell, nvim, Claude
+Code. Escape y los Ctrl de nvim nunca se pierden. Es el "locked" de Zellij hecho
+modo por defecto.
+
+Solo tres cosas se quedan en termo:
+
+  Ctrl-a      entrar a NORMAL
+  Alt-h/j/k/l cambiar de pane sin salir de INSERT
+  Alt-f       ver / ocultar los flotantes
+
+En bash solo pierdes Alt-l (downcase-word) y Alt-f (forward-word).
+
+Con el ratón: arrastrar entra a VISUAL para copiar, salvo que el programa del
+pane use el ratón (nvim con mouse=a, Claude Code); entonces Shift+arrastrar usa
+la selección de la terminal. Clic medio pega.
+
+Para un termo dentro de otro (SSH): :help locked.

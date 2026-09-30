@@ -1,0 +1,28 @@
+LEADER (Space)
+
+Space desde NORMAL abre el líder. Una tecla y haces la acción y vuelves a
+NORMAL. Esc o cualquier tecla que no esté aquí cancela. La ficha sale sola
+a los 500 ms. Nunca choca con nvim: Space solo es líder dentro de NORMAL.
+
+BUSCAR (fzf, :help pickers)
+  o           archivos del proyecto        z   carpetas (zoxide)
+  /           scrollback del pane          u   urls, rutas y hashes
+  b           panes y flotantes            y   historial de copias
+  Space p     paleta de comandos
+
+SESIONES Y FLOTANTES
+  s           sesiones (:help sesiones)
+  e           terminal scratch (:help scratch)
+  f           ver / ocultar flotantes      n   otro flotante (pide nombre)
+  Tab         siguiente flotante           F   pane <-> flotante
+
+LAYOUT
+  a  A        apilar / siguiente en la pila (:help stacks)
+  l           rotar layouts guardados      m   menú del pane
+
+MODOS
+  t           TAB                          r   RESIZE
+
+AYUDA
+  H           temas de :help               h ?  teclas de NORMAL
+  R           recargar la config

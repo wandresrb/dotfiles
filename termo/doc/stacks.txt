@@ -1,0 +1,10 @@
+STACKS (panes apilados)
+
+Varios panes en el mismo sitio, como una pila: solo uno se ve entero y los demás
+quedan en una línea con su título. Sirve para tener varios shells en un rincón.
+
+  Space a     apilar: el pane actual entra a una pila
+  Space A     el siguiente de la pila
+  seleccionar un pane de la pila lo expande
+
+El layout guarda las pilas entre paréntesis. Ver también: layouts.

@@ -1,0 +1,18 @@
+TAB
+
+Las tabs son las ventanas de tmux (la barra de arriba, a la derecha). Desde
+NORMAL, como en vim:
+
+  gt  gT      tab siguiente / anterior
+  T           el pane actual pasa a una tab nueva
+  :tabnew     tab nueva              :tabclose   cerrar la tab
+  :tabmove N  mover la tab a la posición N
+
+El modo TAB (Space t) es para encadenar varias acciones sin salir:
+
+  h l         anterior / siguiente       1-9   ir a la tab n.º
+  H L         mover la tab a izquierda / derecha
+  n           nueva (pide nombre)        x   cerrar     r   renombrar
+  Esc         volver a NORMAL
+
+Las tabs no cambian de nombre solas: nacen como "tab" y tú las nombras.

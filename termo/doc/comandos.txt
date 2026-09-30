@@ -1,0 +1,26 @@
+COMANDOS (:)
+
+Con : en NORMAL. Los nombres son los de vim cuando existen.
+
+PANES Y TABS
+  :sp  :vs            split abajo / a la derecha
+  :q                  cerrar el pane
+  :only               zoom del pane (y otra vez para deshacer)
+  :tabnew  :tabclose  tab nueva / cerrar la tab
+  :tabmove N          mover la tab a la posición N
+
+SESIONES
+  :session            la lista (:help sesiones)
+  :b nombre           ir a una sesión; si está guardada la revive
+  :ls                 lista las sesiones (es list-sessions de tmux)
+
+TEMAS Y LAYOUTS
+  :colorscheme [n]    cambia el tema; :theme hace lo mismo (:help temas)
+  :layout save|load|list|swap [nombre]     (:help layouts)
+
+OTROS
+  :help [tema]        esta ayuda            :checkhealth   qué falta
+  :float [cmd]        un flotante           :pop [cmd]     un popup
+  :locked  :unlocked  termo anidado (:help locked)
+
+Cualquier comando de tmux también vale: :split-window, :list-keys, ...

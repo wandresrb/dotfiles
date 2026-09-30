@@ -63,14 +63,61 @@ function M.toggle()
 	local hidden = stashed(win)
 	if #hidden > 0 then
 		for _, id in ipairs(hidden) do
-			local w, h, x, y = tostring(api.get_option("@float_geom", id) or ""):match("(%d+) (%d+) (%d+) (%d+)")
-			local geom = w and (" -x " .. w .. " -y " .. h .. " -X " .. x .. " -Y " .. y) or ""
-			termo.cmd("join-pane -d -s " .. id .. " -t " .. anchor)
-			termo.cmd("break-pane -W -s " .. id .. geom)
+			M.reveal(id, anchor)
 		end
 		return
 	end
 	termo.cmd("new-pane" .. util.here)
+end
+
+-- Un flotante escondido vuelve a su ventana, con la geometría que tenía.
+-- anchor es un pane de esa ventana al que unirlo; sin él se busca uno.
+function M.reveal(id, anchor)
+	local home = api.get_option("@float_home", id)
+	if anchor == nil then
+		for _, p in ipairs(api.list_panes(home)) do
+			if not p.floating then
+				anchor = p.id
+				break
+			end
+		end
+	end
+	if anchor == nil then
+		return
+	end
+	local w, h, x, y = tostring(api.get_option("@float_geom", id) or ""):match("(%d+) (%d+) (%d+) (%d+)")
+	local geom = w and (" -x " .. w .. " -y " .. h .. " -X " .. x .. " -Y " .. y) or ""
+	termo.cmd("join-pane -d -s " .. id .. " -t " .. anchor)
+	termo.cmd("break-pane -W -s " .. id .. geom)
+end
+
+-- Otro flotante aunque ya haya, y se pide el nombre (Esc lo deja como está).
+-- El nombre es el título del pane: lo ven el borde y la lista de panes.
+function M.new()
+	termo.cmd("new-pane" .. util.here)
+	termo.cmd([[command-prompt -p 'nombre del flotante' 'select-pane -T "%%"']])
+end
+
+-- Salta al siguiente flotante visible de la ventana y lo trae al frente.
+function M.cycle()
+	local win = api.eval("#{window_id}")
+	local active = api.eval("#{pane_id}")
+	local floating = {}
+	for _, p in ipairs(api.list_panes(win)) do
+		if p.floating then
+			floating[#floating + 1] = p.id
+		end
+	end
+	if #floating == 0 then
+		return termo.ui.message("no hay flotantes visibles (Space f los muestra)")
+	end
+	local nxt = floating[1]
+	for i, id in ipairs(floating) do
+		if id == active then
+			nxt = floating[i % #floating + 1]
+		end
+	end
+	termo.cmd("select-pane -t " .. nxt .. " ; move-pane -P front -s " .. nxt)
 end
 
 return M

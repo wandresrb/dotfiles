@@ -1,0 +1,19 @@
+SCRATCH
+
+Space e abre una terminal en un popup, en la carpeta del pane. Para un comando
+suelto: ls, git log, hacer una cuenta. Es EFÍMERA:
+
+  - se borra al salir: cuando cierras el shell, el popup desaparece
+  - se cierra con Ctrl-d (o escribiendo exit)
+  - mientras está abierto se queda todo el teclado
+
+Por eso no se puede cerrar con la misma tecla que la abre: la e iría al shell.
+
+Si quieres algo que CONSERVE lo que había y se pueda ocultar y volver a traer
+(bun dev, un servidor, logs), usa un flotante: Space f. Dos conceptos:
+
+  scratch (Space e)     efímero, un popup
+  flotante (Space f)    persistente, se oculta y vuelve
+
+:pop comando            un popup que corre ese comando.
+Ver también: floats.

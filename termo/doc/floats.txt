@@ -1,0 +1,22 @@
+FLOTANTES
+
+Un flotante es un pane que va encima del layout. Sirve para lo que quieres tener
+a mano y no ver siempre: bun dev, logs, una terminal de apoyo. Al ocultarlo el
+proceso sigue vivo.
+
+  Alt-f  o  Space f     ver / ocultar los flotantes de la ventana
+                        (si no hay ninguno, crea uno)
+  Space n               otro flotante aunque ya haya; pide el nombre
+  Space Tab             siguiente flotante visible, al frente
+  Space F               un pane del layout pasa a flotante, y al revés
+  Space b               lista de todos los panes y flotantes, visibles y
+                        ocultos, con vista previa; Enter va o trae el oculto
+  :float [comando]      un flotante que corre el comando
+
+El nombre es el título del pane (select-pane -T, o Space m -> Renombrar). Sale en
+el borde y en la lista de Space b.
+
+Ocultar un flotante lo mueve a la sesión _floats, que termo esconde de las
+listas. La geometría se recuerda al volver.
+
+Ver también: scratch (lo efímero), pickers.

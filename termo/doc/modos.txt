@@ -1,0 +1,24 @@
+MODOS
+
+termo tiene modos como nvim. La barra de abajo dice en cuál estás y qué teclas
+hay; el borde del pane activo cambia de color con el modo.
+
+  INSERT   verde     todo va al pane (tu shell, nvim, Claude Code). Es el modo
+                     por defecto. Solo Ctrl-a sale de aquí.
+  NORMAL   azul      manejas panes y ventanas. Las teclas son las de Ctrl-w de nvim.
+  VISUAL   magenta   seleccionar texto para copiar (copy mode, teclas de vim).
+  SPACE    acento    el líder: una tecla y vuelves a NORMAL.
+  TAB      cian      moverte entre las tabs (:help tab).
+  RESIZE   amarillo  cambiar tamaños (:help resize).
+  LOCKED   rojo      todo va al pane, incluido Ctrl-a (:help locked).
+
+Cómo se pasa de uno a otro:
+
+  INSERT  --Ctrl-a-->  NORMAL  --i o Esc-->  INSERT
+  NORMAL  --V-->       VISUAL  --y o q-->    NORMAL
+  NORMAL  --Space-->   SPACE   --una tecla--> NORMAL (o INSERT si abre un flotante)
+
+Ctrl-a en NORMAL vuelve al último modo. La ficha de ayuda (?) sale sola si no
+pulsas nada durante medio segundo al entrar a un modo.
+
+Ver también: normal, leader, insert, visual.

@@ -1,0 +1,13 @@
+RESIZE
+
+Para un ajuste puntual no hace falta el modo: en NORMAL, + - cambian el alto,
+< > el ancho, _ y | maximizan, = iguala.
+
+El modo RESIZE (Space r) es para ajustar varias veces seguidas:
+
+  h j k l     de 5 en 5 celdas
+  H J K L     de 1 en 1
+  =           igualar tamaños
+  Esc         volver a NORMAL
+
+También se puede arrastrar el borde de un pane con el ratón.

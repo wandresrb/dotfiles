@@ -108,3 +108,69 @@ end, { nargs = 0, desc = "Bloquear: todo pasa al termo anidado (:locked)" })
 termo.command.define("unlocked", function()
 	require("config.extras").unlock()
 end, { nargs = 0 })
+
+-- Nombres de vim para lo que ya existe. Los define termo.command, que rechaza
+-- los nombres que ya son un comando o el prefijo único de uno.
+termo.command.define("vs", function()
+	termo.cmd("split-window -h" .. here)
+end, { nargs = 0, desc = "Split a la derecha (:vs)" })
+
+termo.command.define("q", function()
+	termo.cmd("kill-pane")
+end, { nargs = 0, desc = "Cerrar el pane (:q)" })
+
+-- Ctrl-w o cierra los demás; aquí es zoom, que se deshace.
+termo.command.define("only", function()
+	termo.cmd("resize-pane -Z")
+end, { nargs = 0, desc = "Zoom del pane (:only)" })
+
+termo.command.define("tabnew", function()
+	termo.cmd("new-window" .. here)
+end, { nargs = 0, desc = "Tab nueva (:tabnew)" })
+
+termo.command.define("tabclose", function()
+	termo.cmd("kill-window")
+end, { nargs = 0, desc = "Cerrar la tab (:tabclose)" })
+
+termo.command.define("tabmove", function(args)
+	local n = tonumber(args[1])
+	if n == nil then
+		error("tabmove: tabmove N", 0)
+	end
+	termo.cmd("move-window -t :" .. math.floor(n))
+end, { nargs = 1, desc = "Mover la tab a la posición N (:tabmove N)" })
+
+termo.command.define("colorscheme", function(args)
+	local theme = require("config.theme")
+	if #args == 0 then
+		return theme.menu()
+	end
+	theme.set(args[1])
+end, { nargs = "?", desc = "Tema (:colorscheme [nombre], como :theme)" })
+
+-- :b nombre: las sesiones son los buffers. Viva → cambia; guardada → la revive.
+termo.command.define("b", function(args)
+	local name = args[1]
+	if name == nil then
+		error("b: b sesión", 0)
+	end
+	if not util.session_exists(name) then
+		local ok, err = termo.session.revive(name)
+		if not ok then
+			error("b: no hay sesión " .. name .. " (" .. tostring(err) .. ")", 0)
+		end
+	end
+	termo.cmd("switch-client -t " .. quote("=" .. name))
+end, { nargs = 1, desc = "Ir a la sesión (:b nombre)" })
+
+termo.command.define("help", function(args)
+	require("config.help").open(args[1])
+end, { nargs = "?", desc = "Ayuda (:help [tema])" })
+
+termo.command.define("checkhealth", function()
+	require("config.health").open()
+end, { nargs = 0, desc = "Qué herramientas hay y qué falta (:checkhealth)" })
+
+-- sp es el prefijo único de split-window y termo.command lo rechaza: va como
+-- alias directo. Índice fijo para que recargar no lo duplique.
+termo.cmd("set -s 'command-alias[100]' " .. quote("sp=split-window -v" .. here))

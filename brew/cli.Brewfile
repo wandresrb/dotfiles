@@ -10,4 +10,6 @@ brew "fzf"        # fuzzy finder
 brew "bat"        # cat con colores
 brew "eza"        # ls moderno
 brew "zoxide"     # cd inteligente
+brew "git-delta"  # delta — diffs con colores
+brew "lazygit"    # UI de git en terminal (termo: :pop lazygit)
 brew "tree-sitter-cli"     # code color highlight

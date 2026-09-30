@@ -1,0 +1,14 @@
+TEMAS
+
+  :colorscheme nombre     aplica al instante (como en nvim)
+  :theme nombre           lo mismo
+  :colorscheme            sin nombre, un menú
+
+Temas: kanagawa, catppuccin, nord, gruvbox, rose-pine.
+
+El elegido queda en config/slug.lua, el mismo archivo que reescribe `just theme`,
+así termo va a juego con alacritty, ghostty, zellij y nvim. Al reiniciar se
+respeta.
+
+Un tema nuevo: un archivo en lua/themes/ con la misma paleta que los demás, y su
+nombre en la lista de config/theme.lua y en `VALID` de just/ide.just.

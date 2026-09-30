@@ -1,0 +1,24 @@
+PICKERS (fzf)
+
+Buscadores difusos en un popup, como telescope o fzf-lua en nvim. Necesitan fzf;
+la mayoría también fd, bat y zoxide (:checkhealth dice qué falta). Se abren desde
+el líder. En todos: escribir filtra, Ctrl-j / Ctrl-k o las flechas mueven,
+Enter elige, Esc cierra, Ctrl-/ muestra u oculta la vista previa.
+
+  Space o   archivos del proyecto (fd, respeta .gitignore), con vista previa
+              Enter abre en el nvim del pane, o en un split       Ctrl-s split
+              Ctrl-p pega la ruta                                  Ctrl-y la copia
+  Space z   carpetas: las más usadas (zoxide) y las de ~/repos
+              Enter sesión ahí                                     Ctrl-t tab ahí
+  Space /   líneas del scrollback del pane
+              Enter salta a esa línea en VISUAL (la más reciente si se repite)
+              Ctrl-y copia la línea
+  Space u   URLs, rutas y hashes visibles en el pane
+              Enter abre la URL (xdg-open), abre la ruta, copia el hash
+              Ctrl-p pega       Ctrl-y copia
+  Space b   panes y flotantes de todas las sesiones, con vista previa
+              Enter va allí; un flotante oculto vuelve
+  Space y   historial de copias
+              Enter pega                                           Ctrl-d borra
+
+Listas cortas (sesiones, paleta) usan la barra o su propio popup, no fzf.
