@@ -6,14 +6,10 @@
 local api = termo.api
 local util = require("config.util")
 
-local registers = require("config.registers")
-
 util.on("pane-mode-changed", function(ev)
 	if tostring(ev.mode_entered) ~= "0" then
 		return
 	end
-	-- Si VISUAL se abrió con un registro ("aV), la selección copiada se llama así.
-	registers.finish()
 	local client = api.get_option("@visual_from")
 	if client == nil or client == "" then
 		return
@@ -27,12 +23,11 @@ end)
 -- Y copia la pantalla visible del pane.
 -- set-buffer no expande formatos: el texto se resuelve aquí.
 local function yank(text, what)
-	local reg = registers.take()
 	if text == nil or text == "" then
 		termo.ui.message("nada que copiar: " .. what)
 	else
-		termo.cmd("set-buffer -w" .. (reg and (" -b " .. reg) or "") .. " -- " .. util.quote(text) ..
-		    " ; display-message " .. util.quote(what .. " copiada" .. (reg and (' en "' .. reg) or "")))
+		termo.cmd("set-buffer -w -- " .. util.quote(text) ..
+		    " ; display-message " .. util.quote(what .. " copiada"))
 	end
 	termo.cmd("switch-client -T mode-normal")
 end
@@ -56,7 +51,7 @@ require("config.statusline").hints["mode-yank"] = {
 }
 termo.keymap.set("mode-normal", "y", "switch-client -T mode-yank", { note = "yank…" })
 termo.keymap.set("mode-normal", "Y", function()
-	local buf = registers.take() or "_screen"
+	local buf = "_screen"
 	termo.cmd("capture-pane -J -b " .. buf .. " ; set-buffer -w -a -b " .. buf ..
 	    " '' ; display-message 'pantalla copiada' ; switch-client -T mode-normal")
 end, { note = "yank pantalla" })

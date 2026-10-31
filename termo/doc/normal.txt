@@ -28,7 +28,6 @@ TABS
 
 COMO VIM  (:help vim)
   3j 2w 5+    un número repite la acción     3p   pegar 3 veces
-  "a          registro para p, yp, yb, Y, V
 
 COPIAR
   V           VISUAL      y p  copiar la ruta      y b  copiar la rama

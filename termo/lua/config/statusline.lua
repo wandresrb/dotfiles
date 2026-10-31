@@ -18,7 +18,6 @@ local modes = {
 	["mode-resize"] = { "RESIZE", "yellow" },
 	["mode-leader"] = { "SPACE", "accent" },
 	["mode-g"] = { "g", "blue" },
-	["mode-reg"] = { '"', "magenta" },
 	["mode-yank"] = { "y", "magenta" },
 	prefix = { "TMUX", "fg" },
 }
@@ -115,12 +114,10 @@ end
 -- cuántos flotantes tiene escondidos esta ventana.
 termo.format.add("ctx", function()
 	local p, icons, parts = palette(), util.icons, {}
-	-- Lo pendiente de vim: el contador (3 de 3j) y el registro ("a).
-	local client = api.eval("#{client_name}")
-	local count = require("config.counts").peek(client)
-	local reg = require("config.registers").peek(client)
-	if count or reg then
-		parts[#parts + 1] = "#[fg=" .. p.yellow .. ",bold]" .. (reg and ('"' .. reg) or "") .. (count or "") .. "#[nobold]"
+	-- Lo pendiente de vim: el contador (3 de 3j).
+	local count = require("config.counts").peek(api.eval("#{client_name}"))
+	if count then
+		parts[#parts + 1] = "#[fg=" .. p.yellow .. ",bold]" .. count .. "#[nobold]"
 	end
 	if api.eval("#{client_key_table}") == "mode-normal" then
 		local back = api.get_option("@normal_back") or "root"

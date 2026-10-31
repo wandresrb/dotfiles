@@ -1,6 +1,6 @@
 modos         los modos: INSERT, NORMAL, VISUAL y el resto
 normal        NORMAL: las teclas de ventanas de nvim (Ctrl-w) sin repetir el Ctrl-w
-vim           contadores y registros
+vim           contadores
 leader        Space: el líder y todo lo que cuelga de él
 insert        INSERT: todo va al pane, solo Ctrl-a sale
 visual        VISUAL: seleccionar y copiar

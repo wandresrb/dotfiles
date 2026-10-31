@@ -19,7 +19,7 @@ import 'just/apps.just'
 
 # --- Rutas compartidas -------------------------------------------------
 dots         := justfile_directory()
-home         := env_var("HOME")
+home         := env("HOME")
 claude_dir   := home / ".claude"
 nvim_dir     := home / ".config" / "nvim"
 ghostty_dir  := home / ".config" / "ghostty"
@@ -27,8 +27,8 @@ alacritty_dir := home / ".config" / "alacritty"
 zellij_dir   := home / ".config" / "zellij"
 tmux_dir     := home / ".config" / "tmux"
 termo_dir    := home / ".config" / "termo"
-neovim_src   := env_var_or_default("NEOVIM_SRC_DIR", home / ".local" / "src" / "neovim")
-swiftly_home := env_var_or_default("SWIFTLY_HOME_DIR", home / ".local" / "share" / "swiftly")
+neovim_src   := env("NEOVIM_SRC_DIR", home / ".local" / "src" / "neovim")
+swiftly_home := env("SWIFTLY_HOME_DIR", home / ".local" / "share" / "swiftly")
 swiftly_bin  := swiftly_home / "bin"
 
 # Receta por defecto: lista agrupada de recetas.

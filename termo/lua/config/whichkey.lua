@@ -28,9 +28,7 @@ M.sheets = {
 			{ "T", "pane → tab nueva" }, { "+ -", "alto" }, { "< >", "ancho" }, { "_ |", "maximizar" },
 		} },
 		{ "tabs", { { "gt", "siguiente" }, { "gT", "anterior" }, { "3gt", "ir a la tab 3" } } },
-		{ "como vim", {
-			{ "3j 2w 5+", "contador" }, { "\"a", "registro (p y Y V)" },
-		} },
+		{ "como vim", { { "3j 2w 5+", "contador" } } },
 		{ "copiar", {
 			{ "V", "visual" }, { "p", "pegar" }, { "P", "elegir buffer" },
 			{ "yp", "copiar la ruta" }, { "yb", "copiar la rama" }, { "Y", "copiar la pantalla" },

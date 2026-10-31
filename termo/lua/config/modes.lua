@@ -8,7 +8,6 @@
 local util = require("config.util")
 local here, to_normal = util.here, util.to_normal
 local counts = require("config.counts")
-local registers = require("config.registers")
 local counted = counts.counted
 
 termo.opt.prefix = "None"
@@ -86,21 +85,17 @@ termo.mode.define("normal", {
 		W = { counted("select-pane -t ':.-'"), "prev" },
 		-- Tab: el último pane (Ctrl-w p).
 		Tab = { "last-pane", "last pane" },
-		-- Un registro: una tecla más y vuelve a NORMAL.
-		['"'] = { "switch-client -T mode-reg", "register…", once = true },
-		T = { "break-pane", "to tab" },
+		T ={ "break-pane", "to tab" },
 		g = { enter("mode-g"), "g…", once = true },
 		-- Copy mode ya es vi; se sale de NORMAL porque en una tabla de modo
 		-- las teclas no llegarían a copy-mode-vi. @visual_from dice a qué
 		-- cliente devolver a NORMAL cuando termine (config.yank).
 		V = { function()
-			registers.hold(termo.eval("#{client_name}"))
 			termo.cmd("set -gF @visual_from '#{client_name}' ; switch-client -T root ; copy-mode")
 		end, "visual", once = true },
-		-- p con contador (3p) y con registro ("ap).
+		-- p con contador (3p).
 		p = { function()
-			local reg = registers.take()
-			local cmd = "paste-buffer -p" .. (reg and (" -b " .. reg) or "")
+			local cmd = "paste-buffer -p"
 			local n = math.min(counts.take(), 99)
 			local parts = {}
 			for i = 1, n do
@@ -159,25 +154,6 @@ for d = 0, 9 do
 		termo.cmd("switch-client -T mode-normal")
 	end, { note = "count" })
 end
-
--- " + letra elige el registro.
-local function letter_table(name, fn, letters)
-	termo.mode.define(name, { keys = {}, leave = { "Escape" } })
-	local t = "mode-" .. name
-	for _, l in ipairs(letters) do
-		termo.keymap.set(t, l, function()
-			fn(l)
-			termo.cmd("switch-client -T mode-normal")
-		end, { note = l })
-	end
-	termo.keymap.set(t, "Any", "switch-client -T mode-normal", { note = "cancel" })
-	termo.keymap.set(t, "Escape", "switch-client -T mode-normal", { note = "cancel" })
-end
-local reg_letters = {}
-for c in ("abcdefghijklmnopqrstuvwxyz0123456789"):gmatch(".") do
-	reg_letters[#reg_letters + 1] = c
-end
-letter_table("reg", registers.select, reg_letters)
 
 -- Líder: Space desde NORMAL. Lo que en vim sería una tecla suelta con otro
 -- significado (f, a, e, m, S…) vive aquí. stay = false: la acción decide a
@@ -309,10 +285,6 @@ hints["mode-leader"] = {
 }
 hints["mode-g"] = {
 	{ { "t", "tab siguiente" }, { "T", "tab anterior" }, { "3t", "a la tab 3" } },
-	{ { "esc", "NORMAL", "mode-normal" } },
-}
-hints["mode-reg"] = {
-	{ { "a-z 0-9", "registro para el siguiente p, y o V" } },
 	{ { "esc", "NORMAL", "mode-normal" } },
 }
 hints["mode-tab"] = {

@@ -1,4 +1,4 @@
-COMO VIM: contadores y registros
+COMO VIM: contadores
 
 CONTADORES
   Un número antes de una acción la repite. Se ve en la barra mientras esperas.
@@ -8,15 +8,6 @@ CONTADORES
   3gt          ir a la tab 3 (gt solo va a la siguiente)
   2gT          retroceder 2 tabs
   El número caduca a los 3 segundos. 0 solo cuenta si ya hay un número.
-
-REGISTROS
-  "a           elegir el registro a (a-z, 0-9) para la siguiente acción
-  "ap          pegar del registro a
-  "ayp  "ayb   copiar la ruta / la rama al registro a
-  "aY          copiar la pantalla al registro a
-  "aV ... y    copiar la selección de VISUAL al registro a (y, o Enter)
-  Un registro es un buffer con nombre de termo: se ve en Space y y en
-  `list-buffers`. Si no lo usas en 5 segundos, se olvida.
 
 Lo que no hay: . (repetir la última acción). Sin cambios en el núcleo de termo
 solo cubriría algunas acciones y sería engañoso.

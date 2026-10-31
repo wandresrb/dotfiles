@@ -63,7 +63,7 @@ tmux-config:
     @just _link "{{dots}}/tmux" "{{tmux_dir}}"
 
 # Se enlaza el directorio entero para que termo-pack-lock.json caiga en el repo.
-# Symlink de la config de termo: dotfiles/termo -> ~/.config/termo.
+# En pausa (el termo actual no tiene Lua, `configs` no la aplica): dotfiles/termo -> ~/.config/termo.
 [group('ide')]
 termo-config:
     @just _link "{{dots}}/termo" "{{termo_dir}}"
@@ -125,9 +125,8 @@ theme slug="":
     if command -v tmux >/dev/null 2>&1; then
         tmux source-file "$DOTS/tmux/theme.conf" 2>/dev/null || true
     fi
-    if command -v termo >/dev/null 2>&1 && termo has-session 2>/dev/null; then
-        termo run-lua "package.loaded['config.slug'] = '$slug'; require('config.theme').apply('$slug')" || true
-    fi
+    # termo es tmux sin Lua por ahora: no tiene run-lua, el tema entra por theme.conf.
+    # slug.lua se sigue escribiendo arriba para que la config Lua esté al día cuando vuelva.
 
     echo "Tema: $slug"
     echo "  alacritty  recarga sola al guardar"
@@ -135,8 +134,8 @@ theme slug="":
     echo "  tmux       recargado en caliente si hay una sesión activa"
     echo "  zellij     solo en sesiones nuevas (no recarga en caliente)"
     echo "  nvim       al reiniciar el editor"
-    echo "  termo      recargado en caliente si hay un servidor"
+    echo "  termo      comparte theme.conf con tmux (Lua en pausa)"
 
 # Aplica todas las configuraciones de editores de una vez.
 [group('ide')]
-configs: nvim-config ghostty-config alacritty-config tmux-config termo-config zellij-config claude
+configs: nvim-config ghostty-config alacritty-config tmux-config zellij-config claude
