@@ -29,6 +29,18 @@ opt.cursorline = true -- resalta la línea actual
 opt.scrolloff = 8 -- deja 8 líneas de margen al hacer scroll
 opt.wrap = false -- no partir líneas largas
 
+-- Desplazamiento y vista
+opt.smoothscroll = true -- <C-d>/<C-u> y wrap avanzan por línea de pantalla, sin saltos bruscos
+opt.jumpoptions = 'view' -- al volver con <C-o>/<C-i> o `'` recupera también el scroll, no solo la línea
+opt.breakindent = true -- si activas `wrap` (<leader>uw), las líneas partidas conservan la sangría
+opt.inccommand = 'split' -- previsualiza :s/// (y :cdo) en vivo con un panel de resultados
+opt.pumheight = 12 -- el menú de completado no se come media pantalla
+
+-- Caracteres invisibles: tabs y espacios finales delatan mezclas de indentación
+-- (clang-format/rustfmt) que de otro modo solo salen en el diff.
+opt.list = true
+opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
+
 -- Plegado
 --
 -- OBLIGATORIO si se usa `foldmethod = expr`, que es lo que activa el autocmd de

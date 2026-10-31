@@ -14,6 +14,7 @@ require('snacks').setup {
   bigfile = { enabled = true },
   dashboard = { enabled = true },
   indent = { enabled = true },
+  lazygit = { enabled = true },
   notifier = { enabled = true },
   picker = { enabled = true, ui_select = true },
   quickfile = { enabled = true },
@@ -24,6 +25,11 @@ require('snacks').setup {
 vim.keymap.set('n', '<leader>tt', function() Snacks.terminal.toggle() end, { desc = 'Terminal integrada' })
 vim.keymap.set('n', '<leader>.', function() Snacks.scratch() end, { desc = 'Buffer de pruebas' })
 vim.keymap.set('n', '<leader>z', function() Snacks.zen() end, { desc = 'Modo zen' })
+
+-- lazygit en un flotante (reemplaza a kdheepak/lazygit.nvim). El binario se instala
+-- con `just lazygit` (just/cli-tools.just).
+vim.keymap.set('n', '<leader>gg', function() Snacks.lazygit() end, { desc = 'LazyGit' })
+vim.keymap.set('n', '<leader>gf', function() Snacks.lazygit.log_file() end, { desc = 'LazyGit: historial del archivo' })
 
 -- `:bdelete` takes the window holding the buffer down with it; these do not.
 vim.keymap.set('n', '<leader>bd', function() Snacks.bufdelete() end, { desc = '[B]uffer: cerrar' })

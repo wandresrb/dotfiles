@@ -1,10 +1,9 @@
 -- ============================================================
 -- vim.pack: bootstrap.
 --
--- Simétrico a `config/lazy.lua`: aquí solo va la maquinaria del gestor
--- (qué se instala, build hooks, actualizar). Las CONFIGS de cada plugin viven
--- en `lua/plugins/pack/*.lua` y se cargan solas — añade un archivo ahí y ya
--- está, igual que en `lua/plugins/lazy/`.
+-- Aquí solo va la maquinaria del gestor (qué se instala, build hooks,
+-- actualizar). Las CONFIGS de cada plugin viven en `lua/plugins/pack/*.lua` y se
+-- cargan solas — añade un archivo ahí y ya está.
 -- ============================================================
 
 local function gh(repo) return 'https://github.com/' .. repo end
@@ -33,13 +32,12 @@ local specs = {
   gh 'WhoIsSethDaniel/mason-tool-installer.nvim',
   gh 'mrcjkb/rustaceanvim',
   gh 'saecki/crates.nvim',
-  gh 'L3MON4D3/LuaSnip',
   gh 'rafamadriz/friendly-snippets',
   -- A semver range goes through `vim.version.range`, NOT as a string: with
   -- `version = '1.*'` vim.pack looks for a branch/tag by that literal name, finds
   -- nothing, and aborts the update of every plugin.
   { src = gh 'saghen/blink.cmp', version = vim.version.range '1.*' },
-  -- plenary is not the picker's: todo-comments asks for it (see plugins/lazy/).
+  -- plenary is not the picker's: todo-comments asks for it (see plugins/pack/todo-comments.lua).
   gh 'nvim-lua/plenary.nvim',
   gh 'stevearc/conform.nvim',
   gh 'mfussenegger/nvim-lint',
@@ -50,7 +48,7 @@ local specs = {
 
 vim.pack.add(specs)
 
--- `vim.pack` has no `build = ...` like lazy.nvim: build hooks live in the
+-- `vim.pack` has no `build = ...` (lazy.nvim's): build hooks live in the
 -- `PackChanged` autocmd of config/autocmd.lua, the only one in the repo.
 
 -- ------------------------------------------------------------

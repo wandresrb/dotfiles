@@ -58,8 +58,17 @@ require('conform').setup {
   -- Solo formatea al guardar los filetypes de esta lista; el resto, a mano
   -- con <leader>f.
   format_on_save = function(bufnr)
+    local ft = vim.bo[bufnr].filetype
+    -- C/C++ pasan por clangd (`lsp_format = 'fallback'`), que sin `.clang-format`
+    -- cae al estilo LLVM y reescribiría el archivo entero. Solo se formatea al
+    -- guardar si el proyecto declara su estilo, igual que oxfmt/biome.
+    if ft == 'c' or ft == 'cpp' then
+      local name = vim.api.nvim_buf_get_name(bufnr)
+      local has_style = name ~= '' and vim.fs.find({ '.clang-format', '_clang-format' }, { path = name, upward = true })[1] ~= nil
+      return has_style and { timeout_ms = 1000 } or nil
+    end
     local enabled = { lua = true, rust = true }
-    return enabled[vim.bo[bufnr].filetype] and { timeout_ms = 500 } or nil
+    return enabled[ft] and { timeout_ms = 500 } or nil
   end,
 }
 

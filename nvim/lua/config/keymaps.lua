@@ -1,8 +1,8 @@
 -- Keymaps que NO dependen de ningún plugin.
 --
 -- Plugin ones live with their plugin: the picker in plugins/pack/picker.lua,
--- conform in plugins/pack/format.lua, trouble/flash/lazygit/ccc in their
--- plugins/lazy/ specs, and the diagnostic ones in config/diagnostics.lua.
+-- conform in plugins/pack/format.lua, flash/ccc/dap/undotree in their own
+-- plugins/pack/ file, and the diagnostic ones in config/diagnostics.lua.
 
 local map = vim.keymap.set
 

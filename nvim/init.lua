@@ -11,10 +11,8 @@ require 'config.session' -- sessions through :mksession
 -- Nueva UI de mensajes/cmdline de nvim 0.12 (aún API privada).
 require('vim._core.ui2').enable()
 
--- Los dos gestores. `config.lazy` va después: se monta sobre un
--- packpath/runtimepath ya poblado por vim.pack.
-require 'config.pack' -- vim.pack   -> lua/plugins/pack/
-require 'config.lazy' -- lazy.nvim  -> lua/plugins/lazy/
+-- Único gestor de plugins: vim.pack (nativo).
+require 'config.pack' -- vim.pack -> lua/plugins/pack/
 
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et

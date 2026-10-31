@@ -2,7 +2,7 @@
 
 if vim.g.have_nerd_font then
   require('mini.icons').setup()
-  -- Shim for plugins that still ask for `nvim-web-devicons` (oil, bufferline).
+  -- Shim for plugins that still ask for `nvim-web-devicons` (oil).
   MiniIcons.mock_nvim_web_devicons()
 end
 

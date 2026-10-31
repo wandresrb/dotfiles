@@ -6,13 +6,11 @@
 --   s  == cl        S  == cc        s (visual) == c
 -- Lo que SÍ costaba era el default de mini.surround (`sa`/`sd`/`sr`...), que
 -- convertía `s` en prefijo de 16 mapeos y metía un `timeoutlen` de espera en
--- cada pulsación. Por eso surround se movió a `gs` (ver plugins/mini.lua):
+-- cada pulsación. Por eso surround se movió a `gs` (ver plugins/pack/mini.lua):
 -- así `s` es de flash y de nadie más.
-return {
-  'folke/flash.nvim',
-  opts = {},
-  keys = {
-    { 's', function() require('flash').jump() end, mode = { 'n', 'x', 'o' }, desc = 'Flash' },
-    { 'S', function() require('flash').treesitter() end, mode = { 'n', 'x', 'o' }, desc = 'Flash Treesitter' },
-  },
-}
+vim.pack.add { 'https://github.com/folke/flash.nvim' }
+
+require('flash').setup {}
+
+vim.keymap.set({ 'n', 'x', 'o' }, 's', function() require('flash').jump() end, { desc = 'Flash' })
+vim.keymap.set({ 'n', 'x', 'o' }, 'S', function() require('flash').treesitter() end, { desc = 'Flash Treesitter' })

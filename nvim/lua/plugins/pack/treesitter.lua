@@ -1,4 +1,10 @@
 -- Treesitter: parsers, highlight, folds, indent, y autotag (que lo usa).
+--
+-- `cpp` NO viene con nvim (solo `c`, `lua`, `vim`, `vimdoc`, `markdown`, `query`):
+-- sin él un .cpp se edita con el syntax clásico y mini.ai no tiene `af`/`ac`.
+-- `meson` es para `meson.build`/`meson.options` (el filetype ya lo detecta nvim);
+-- `toml` para `Cargo.toml`; `json` para `compile_commands.json` y los .json de
+-- proyecto.
 
 -- Without a language's parser there is NO treesitter highlighting, no folds, no
 -- mini.ai textobjects (`af`, `if`, `ac`…), and nvim-ts-autotag stops closing tags
@@ -11,20 +17,24 @@ require('nvim-treesitter').install {
   'astro',
   'bash',
   'c',
+  'cpp',
   'css',
   'diff',
   'html',
   'javascript',
   'jsdoc',
+  'json',
   'just',
   'lua',
   'luadoc',
   'markdown',
   'markdown_inline',
+  'meson',
   'query',
   'regex',
   'rust',
   'swift',
+  'toml',
   'tsx',
   'typescript',
   'vim',

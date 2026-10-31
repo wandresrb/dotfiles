@@ -120,85 +120,112 @@ local function stdin_for_current_buffer()
   return path ~= '' and { path } or {}
 end
 
-return {
-  'mfussenegger/nvim-dap',
-  dependencies = {
-    { 'rcarriga/nvim-dap-ui', dependencies = { 'nvim-neotest/nvim-nio' } },
-    'theHamsta/nvim-dap-virtual-text',
-  },
-  -- OBLIGATORIO para que rustaceanvim ofrezca el codelens de Debug.
-  -- rustaceanvim solo anuncia `rust-analyzer.debugSingle` a rust-analyzer si
-  -- `package.loaded['dap'] ~= nil` (config/server.lua:69), y esas capabilities
-  -- se construyen al crear el cliente, en el FileType de un buffer Rust.
-  -- `BufReadPre` dispara ANTES que `FileType`, así que aquí llegamos a tiempo.
-  -- Sin esto solo hay un codelens (Run) y `grx` lo ejecuta sin preguntar.
-  event = { { event = 'BufReadPre', pattern = '*.rs' } },
-  -- En C++ no hay requisito de orden como en Rust: es solo para tener los
-  -- breakpoints y el virtual text listos al abrir el archivo.
-  ft = { 'c', 'cpp' },
-  keys = {
-    { '<leader>db', function() require('dap').toggle_breakpoint() end, desc = 'Breakpoint' },
-    { '<leader>dc', function() require('dap').continue() end, desc = 'Continuar' },
-    { '<leader>di', function() require('dap').step_into() end, desc = 'Step into' },
-    { '<leader>do', function() require('dap').step_over() end, desc = 'Step over' },
-    { '<leader>du', function() require('dapui').toggle() end, desc = 'UI de debug' },
-  },
-  config = function()
-    local dap, dapui = require 'dap', require 'dapui'
-    require('nvim-dap-virtual-text').setup()
-    dapui.setup()
-    -- Abre/cierra la UI automáticamente con la sesión
-    dap.listeners.before.attach.dapui_config = function() dapui.open() end
-    dap.listeners.before.launch.dapui_config = function() dapui.open() end
-    dap.listeners.before.event_terminated.dapui_config = function() dapui.close() end
-    dap.listeners.before.event_exited.dapui_config = function() dapui.close() end
+-- ------------------------------------------------------------
+-- Carga diferida
+--
+-- vim.pack no tiene `ft =`/`keys =`/`event =` como lazy. `load = function() end`
+-- instala/registra los plugins pero deja el `packadd` a cargo nuestro: con `false`
+-- seguiría siendo `packadd!`, y nvim igualmente sourcea `plugin/` al terminar el
+-- arranque.
+--
+-- ORDEN con rustaceanvim: solo anuncia `rust-analyzer.debugSingle` si
+-- `package.loaded['dap'] ~= nil` (config/server.lua:69), y esas capabilities se
+-- construyen al crear el cliente, en el `FileType` de un buffer Rust.
+-- `BufReadPre` dispara ANTES que `FileType`, así que cargar aquí llega a tiempo.
+-- Sin esto solo hay un codelens (Run) y `grx` lo ejecuta sin preguntar.
+-- En C/C++ no hay ese requisito: es solo para tener breakpoints y virtual text
+-- listos al abrir el archivo.
+-- ------------------------------------------------------------
 
-    -- Rust NO se configura acá: rustaceanvim registra su propio adaptador
-    -- (`dap.adapters.rustaceanvim`) y arma la config desde cargo. Esto es solo
-    -- para C/C++, que no tiene quien lo haga automáticamente.
-    dap.adapters.codelldb = {
-      type = 'server',
-      port = '${port}',
-      executable = {
-        command = vim.fs.joinpath(vim.fn.stdpath 'data', 'mason', 'bin', 'codelldb'),
-        args = { '--port', '${port}' },
-      },
-    }
+vim.pack.add({
+  'https://github.com/mfussenegger/nvim-dap',
+  'https://github.com/rcarriga/nvim-dap-ui',
+  'https://github.com/nvim-neotest/nvim-nio',
+  'https://github.com/theHamsta/nvim-dap-virtual-text',
+}, { load = function() end })
 
-    dap.configurations.cpp = {
-      {
-        name = 'Depurar archivo actual',
-        type = 'codelldb',
-        request = 'launch',
-        program = executable_for_current_buffer,
-        cwd = '${workspaceFolder}',
-        stopOnEntry = false,
-      },
-      {
-        name = 'Depurar archivo actual (con stdin)',
-        type = 'codelldb',
-        request = 'launch',
-        program = executable_for_current_buffer,
-        stdio = stdin_for_current_buffer,
-        cwd = '${workspaceFolder}',
-        stopOnEntry = false,
-      },
-      {
-        name = 'Elegir ejecutable',
-        type = 'codelldb',
-        request = 'launch',
-        program = pick_executable,
-        cwd = '${workspaceFolder}',
-        stopOnEntry = false,
-      },
-      {
-        name = 'Adjuntar a proceso',
-        type = 'codelldb',
-        request = 'attach',
-        pid = require('dap.utils').pick_process,
-        cwd = '${workspaceFolder}',
-      },
-    }
-    dap.configurations.c = dap.configurations.cpp
-  end,
-}
+local loaded = false
+
+local function setup()
+  if loaded then return end
+  loaded = true
+
+  for _, name in ipairs { 'nvim-nio', 'nvim-dap', 'nvim-dap-ui', 'nvim-dap-virtual-text' } do
+    vim.cmd.packadd(name)
+  end
+
+  local dap, dapui = require 'dap', require 'dapui'
+  require('nvim-dap-virtual-text').setup()
+  dapui.setup()
+  -- Abre/cierra la UI automáticamente con la sesión
+  dap.listeners.before.attach.dapui_config = function() dapui.open() end
+  dap.listeners.before.launch.dapui_config = function() dapui.open() end
+  dap.listeners.before.event_terminated.dapui_config = function() dapui.close() end
+  dap.listeners.before.event_exited.dapui_config = function() dapui.close() end
+
+  -- Rust NO se configura acá: rustaceanvim registra su propio adaptador
+  -- (`dap.adapters.rustaceanvim`) y arma la config desde cargo. Esto es solo
+  -- para C/C++, que no tiene quien lo haga automáticamente.
+  dap.adapters.codelldb = {
+    type = 'server',
+    port = '${port}',
+    executable = {
+      command = vim.fs.joinpath(vim.fn.stdpath 'data', 'mason', 'bin', 'codelldb'),
+      args = { '--port', '${port}' },
+    },
+  }
+
+  dap.configurations.cpp = {
+    {
+      name = 'Depurar archivo actual',
+      type = 'codelldb',
+      request = 'launch',
+      program = executable_for_current_buffer,
+      cwd = '${workspaceFolder}',
+      stopOnEntry = false,
+    },
+    {
+      name = 'Depurar archivo actual (con stdin)',
+      type = 'codelldb',
+      request = 'launch',
+      program = executable_for_current_buffer,
+      stdio = stdin_for_current_buffer,
+      cwd = '${workspaceFolder}',
+      stopOnEntry = false,
+    },
+    {
+      name = 'Elegir ejecutable',
+      type = 'codelldb',
+      request = 'launch',
+      program = pick_executable,
+      cwd = '${workspaceFolder}',
+      stopOnEntry = false,
+    },
+    {
+      name = 'Adjuntar a proceso',
+      type = 'codelldb',
+      request = 'attach',
+      pid = require('dap.utils').pick_process,
+      cwd = '${workspaceFolder}',
+    },
+  }
+  dap.configurations.c = dap.configurations.cpp
+end
+
+local group = vim.api.nvim_create_augroup('dap-lazy', { clear = true })
+vim.api.nvim_create_autocmd('BufReadPre', { group = group, pattern = '*.rs', callback = setup })
+vim.api.nvim_create_autocmd('FileType', { group = group, pattern = { 'c', 'cpp' }, callback = setup })
+
+--- Mapeo que carga dap antes de usarlo (el archivo puede no ser Rust ni C/C++).
+local function map(keys, fn, desc)
+  vim.keymap.set('n', keys, function()
+    setup()
+    fn()
+  end, { desc = desc })
+end
+
+map('<leader>db', function() require('dap').toggle_breakpoint() end, 'Breakpoint')
+map('<leader>dc', function() require('dap').continue() end, 'Continuar')
+map('<leader>di', function() require('dap').step_into() end, 'Step into')
+map('<leader>do', function() require('dap').step_over() end, 'Step over')
+map('<leader>du', function() require('dapui').toggle() end, 'UI de debug')

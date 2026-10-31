@@ -8,6 +8,7 @@
 local servers = {
   'lua_ls',
   'clangd',
+  'mesonlsp', -- meson.build / meson.options; filetype `meson` ya lo detecta nvim
   'ts_ls',
   'tailwindcss',
   'cssls',

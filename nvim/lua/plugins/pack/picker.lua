@@ -20,6 +20,10 @@ map('<leader><leader>', function() Snacks.picker.buffers() end, '[ ] Find existi
 map('<leader>s/', function() Snacks.picker.grep_buffers() end, '[S]earch [/] in Open Files')
 map('<leader>sn', function() Snacks.picker.files { cwd = vim.fn.stdpath 'config' } end, '[S]earch [N]eovim files')
 map('<leader>sp', function() Snacks.picker.projects() end, '[S]earch [P]rojects')
+-- Diagnósticos (reemplaza a trouble.nvim): el picker ya filtra, salta y manda al
+-- quickfix con <C-q>. La familia `<leader>x` sigue siendo la de diagnósticos.
+map('<leader>xx', function() Snacks.picker.diagnostics() end, 'Diagnósticos del proyecto')
+map('<leader>xX', function() Snacks.picker.diagnostics_buffer() end, 'Diagnósticos del buffer')
 map('<leader>/', function() Snacks.picker.lines() end, '[/] Buscar en el buffer actual')
 
 -- ------------------------------------------------------------

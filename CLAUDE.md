@@ -62,28 +62,35 @@ Las recetas se duplican con los atributos `[macos]` y `[linux]`:
 Neovim es el caso extremo: en macOS viene del Brewfile, en Linux se compila desde source
 (`just/ide.just`, receta `editors`).
 
-### Neovim: dos gestores de plugins a la vez
+### Neovim: plugins con vim.pack
 
-Esto es lo más delicado del repo. Conviven **vim.pack** (nativo de nvim 0.12) y
-**lazy.nvim**, y el orden y la configuración importan:
+Un solo gestor: **vim.pack** (nativo de nvim 0.12). lazy.nvim se retiró; ya no hay
+`reset_packpath`/`rtp.reset` que vigilar.
 
 - `lua/config/pack.lua` → vim.pack. Los archivos de `lua/plugins/pack/*.lua`
   **ejecutan efectos** (hacen su propio `setup()`); no devuelven specs. Los carga un
   escáner propio: primero la lista `ordered` (dependencias reales entre módulos:
   treesitter → textobjects → mini → completion → lsp → snacks → picker) y después el
   resto en orden alfabético.
-- `lua/config/lazy.lua` → lazy.nvim. Los archivos de `lua/plugins/lazy/*.lua`
-  **devuelven una tabla** (spec). El `import` apunta a `plugins.lazy`, **nunca** a
-  `plugins` a secas.
-- En `lazy.setup` los `performance` son obligatorios: `reset_packpath = false` y
-  `rtp.reset = false`. Con los defaults, lazy reescribe packpath/runtimepath y vim.pack
-  revienta con `E919` o pierde sus plugins.
+- vim.pack no tiene `ft =`/`cmd =`/`keys =`. Para cargar en diferido (ver
+  `plugins/pack/dap.lua`): `vim.pack.add(specs, { load = function() end })` instala sin
+  cargar, y se hace `vim.cmd.packadd` a mano. Con `load = false` NO basta: es
+  `packadd!` y nvim sourcea `plugin/` igualmente al terminar el arranque.
 
-Añadir un plugin de vim.pack = una entrada en `specs` de `config/pack.lua` + un archivo
-en `lua/plugins/pack/`. vim.pack no tiene `build =`; los hooks van en el autocmd
+Añadir un plugin = un archivo en `lua/plugins/pack/` que haga su `vim.pack.add` (o, si lo
+usa más de un módulo, una entrada en `specs` de `config/pack.lua`). vim.pack no tiene `build =`; los hooks van en el autocmd
 `PackChanged` de `config/autocmd.lua`, que es el único. Un `version` semver se
 escribe `vim.version.range '1.*'`: como cadena se busca literalmente como rama o
 tag, y un `version = '1.*'` aborta el update de **todos** los plugins.
+
+### Neovim: completado con dos motores
+
+`plugins/pack/completion.lua` reparte por filetype: **nativo** (`autocomplete` +
+`vim.lsp.completion`) para json, jsonc, yaml, toml, markdown, mdx, just, meson y
+gitcommit; **blink.cmp** para el resto. Mover un lenguaje de bando = tocar la lista
+`native` de ese archivo. blink se apaga en los filetypes nativos con su `enabled`
+(si no, salen dos menús) y su `setup()` espera al primer `InsertEnter`/`CmdlineEnter`.
+No hay LuaSnip: blink expande con `vim.snippet` y lee friendly-snippets él mismo.
 
 ### Neovim: LSP (enfoque nativo 0.12)
 
