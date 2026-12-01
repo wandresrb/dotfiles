@@ -138,4 +138,4 @@ theme slug="":
 
 # Aplica todas las configuraciones de editores de una vez.
 [group('ide')]
-configs: nvim-config ghostty-config alacritty-config tmux-config zellij-config claude
+configs: nvim-config ghostty-config alacritty-config tmux-config zellij-config shell-config claude

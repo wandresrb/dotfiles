@@ -18,7 +18,8 @@ exists (usually a bug it prevents), not what it does. Match that when editing.
 ```bash
 just                    # lista agrupada de todas las recetas
 just status             # estado de los symlinks de config
-just configs            # aplica todos los symlinks (nvim, ghostty, alacritty, tmux, zellij, claude)
+just configs            # aplica todos los symlinks (nvim, ghostty, alacritty, tmux, zellij, shell, claude)
+just shell-config       # alias, zoxide, fzf, PATH (shell/ → ~/.config/shell; bash y zsh)
 just nvim-config        # symlink individual
 just tmux-config        # symlink de tmux (~/.config/tmux)
 just theme              # muestra el tema activo por herramienta
@@ -47,7 +48,7 @@ si `dst` ya existe lo mueve a `dst.bak` antes de crear el enlace. Antes de ejecu
 cualquier receta `*-config` conviene mirar qué hay en el destino.
 
 El `justfile` raíz solo define rutas compartidas e importa los módulos de `just/`:
-`_helpers`, `langs`, `ide`, `cli-tools`, `apps`.
+`_helpers`, `langs`, `ide`, `cli-tools`, `shell`, `apps`.
 
 ### macOS vs Linux
 
