@@ -24,8 +24,8 @@ just nvim-config        # symlink individual
 just tmux-config        # symlink de tmux (~/.config/tmux)
 just theme              # muestra el tema activo por herramienta
 just theme <slug>       # cambia el tema en alacritty + ghostty + tmux + zellij + nvim a la vez
-just apps / cli / editors / terminal  # instala desde los Brewfile correspondientes
-just rust / bun / xcode-cli # toolchains
+just install            # máquina nueva: cli rust bun terminal editors + configs
+just install cli rust   # solo esas partes (apps y xcode-cli: solo macOS, fuera del "todo")
 ```
 
 Lua se formatea con **stylua** (config en `nvim/.stylua.toml`), que instala mason y
@@ -49,6 +49,13 @@ cualquier receta `*-config` conviene mirar qué hay en el destino.
 
 El `justfile` raíz solo define rutas compartidas e importa los módulos de `just/`:
 `_helpers`, `langs`, `ide`, `cli-tools`, `shell`, `apps`.
+
+### Instalación: `just install <parte>`
+
+`install` es el único punto de entrada para instalar. Valida las partes y llama a
+`just _install-<parte>`; las recetas reales son privadas para que `just --list` no las
+mezcle con las de config. Añadir una parte = una receta `_install-<x>` (por SO si hace
+falta) y el nombre en `install_base` o `install_extra` del `justfile`.
 
 ### macOS vs Linux
 

@@ -1,39 +1,50 @@
 # just/ide.just — editores y sus configuraciones (symlinks a ~/.config).
 
-# --- Instalacion de editores -------------------------------------------
+# --- Instalacion (se lanza con `just install editors|terminal`) --------
 
-# Linux: compila Neovim desde source (rama stable).
+# Linux: compila Neovim desde source (tag stable).
 [linux]
-[group('ide')]
-editors:
+_install-editors:
     #!/usr/bin/env bash
     set -euo pipefail
     just _pkg ninja-build cmake gcc gcc-c++ make unzip gettext curl glibc-gconv-extra
     SRC="{{neovim_src}}"
     if [ -d "$SRC/.git" ]; then
-        git -C "$SRC" fetch --tags origin
+        # `stable` es un tag que neovim mueve en cada release: sin --force,
+        # fetch lo rechaza ("would clobber existing tag") y set -e corta aquí.
+        git -C "$SRC" fetch --tags --force origin
     else
         mkdir -p "$(dirname "$SRC")"
         git clone https://github.com/neovim/neovim "$SRC"
     fi
-    git -C "$SRC" checkout stable
-    git -C "$SRC" pull --ff-only origin stable
+    # Es un tag, no una rama: no hay nada que hacer pull, basta con moverse a él.
+    git -C "$SRC" checkout --detach stable
     make -C "$SRC" CMAKE_BUILD_TYPE=RelWithDebInfo -j"$(nproc)"
     sudo make -C "$SRC" install
     hash -r
     nvim --version | head -n1
 
-# macOS: instala editores (neovim, ghostty, vscode, claude-code) del Brewfile.
+# macOS: instala editores (neovim, vscode, claude-code) del Brewfile.
 [macos]
-[group('ide')]
-editors: _brew
+_install-editors: _brew
     brew bundle --file "{{dots}}/brew/ide.Brewfile"
 
-# macOS: instala terminal y multiplexor (ghostty, alacritty, zellij) del Brewfile.
+# macOS: instala terminales y multiplexor (ghostty, alacritty, tmux) del Brewfile.
 [macos]
-[group('ide')]
-terminal: _brew
+_install-terminal: _brew
     brew bundle --file "{{dots}}/brew/terminal.Brewfile"
+
+# Linux: terminales y multiplexor. ghostty sale de un copr (solo dnf).
+# zellij ya no se instala; su config (zellij-config) sigue por si está presente.
+[linux]
+_install-terminal:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    just _pkg tmux alacritty
+    if command -v dnf >/dev/null 2>&1 && ! command -v ghostty >/dev/null 2>&1; then
+        sudo dnf -y copr enable scottames/ghostty
+        sudo dnf -y install ghostty
+    fi
 
 # --- Configuraciones (symlinks, iguales en macOS y Linux) --------------
 

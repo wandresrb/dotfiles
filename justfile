@@ -2,11 +2,10 @@
 # `just` (sin args) lista las recetas agrupadas por categoria.
 # Config por symlinks + toolchains + apps. Requiere: just, curl.
 #
-# Arranque tipico en macOS:
-#   just apps            # Homebrew + todas las apps del Brewfile
-#   just nvim-config     # symlink de Neovim
-#   just ghostty-config  # symlink de Ghostty
-#   just claude          # symlink de la config de Claude Code
+# Arranque en una máquina nueva:
+#   just install           # todo lo base + symlinks de config
+#   just install cli rust  # solo esas partes
+#   just install apps      # (macOS) apps GUI, no entran en `just install`
 
 set shell := ["bash", "-uc"]
 
@@ -37,52 +36,32 @@ swiftly_bin  := swiftly_home / "bin"
 default:
     @just --list
 
-# --- Swift en la shell -------------------------------------------------
+# Punto de entrada único para instalar. Las recetas reales son privadas
+# (_install-<parte>) para que `just --list` no mezcle "instalar" con "configurar".
+# Se validan todas las partes antes de empezar: una errata al final de la lista
+# no debe dejar la máquina instalada a medias.
+install_base  := "cli rust bun terminal editors"
+install_extra := if os() == "macos" { "apps xcode-cli" } else { "" }
 
-# Imprime el snippet para activar Swift (swiftly) en tu shell.
-[group('shell')]
-env:
-    @echo 'source "{{swiftly_home}}/env.sh"'
-
-# macOS: anade el source de swiftly a ~/.zshrc si falta.
-[macos]
-[group('shell')]
-setup-shell:
+[group('setup')]
+[doc('Instala por partes (cli rust bun terminal editors…); sin args: todo + configs.')]
+install *parts:
     #!/usr/bin/env bash
     set -euo pipefail
-    LINE='source "{{swiftly_home}}/env.sh"'
-    if grep -qF "$LINE" "$HOME/.zshrc" 2>/dev/null; then
-        echo "~/.zshrc ya tiene el source de swiftly."
-    else
-        echo "$LINE" >> "$HOME/.zshrc"
-        echo "Anadido a ~/.zshrc. Abre una shell nueva."
-    fi
-
-# Linux: anade el source de swiftly a ~/.bashrc si falta.
-[linux]
-[group('shell')]
-setup-shell:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    LINE='source "{{swiftly_home}}/env.sh"'
-    if grep -qF "$LINE" "$HOME/.bashrc" 2>/dev/null; then
-        echo "~/.bashrc ya tiene el source de swiftly."
-    else
-        echo "$LINE" >> "$HOME/.bashrc"
-        echo "Anadido a ~/.bashrc. Abre una shell nueva."
-    fi
+    VALID="{{install_base}} {{install_extra}}"
+    parts="{{parts}}"
+    all=false
+    if [ -z "$parts" ]; then parts="{{install_base}}"; all=true; fi
+    for p in $parts; do
+        case " $VALID " in
+            *" $p "*) ;;
+            *) echo "Parte desconocida: $p" >&2; echo "Válidas: $VALID" >&2; exit 1 ;;
+        esac
+    done
+    for p in $parts; do just "_install-$p"; done
+    if $all; then just configs; echo "Listo. Abre una shell nueva."; fi
 
 # --- Estado ------------------------------------------------------------
-
-# Version y ubicacion del toolchain de Swift activo.
-[group('status')]
-info:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    source "{{swiftly_home}}/env.sh"
-    swift --version
-    echo "swift: $(which swift)"
-    swiftly list
 
 # Estado de los symlinks de config (nvim, ghostty, alacritty, zellij, tmux, termo, shell, claude).
 [group('status')]

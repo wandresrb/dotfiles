@@ -1,5 +1,5 @@
 # brew/cli.Brewfile — utilidades de terminal (formulae).
-# Se instala con: just cli   (en macOS)
+# Se instala con: just install cli (en macOS)
 
 brew "git"        # control de versiones
 brew "gh"         # GitHub CLI
@@ -12,4 +12,5 @@ brew "eza"        # ls moderno
 brew "zoxide"     # cd inteligente
 brew "git-delta"  # delta — diffs con colores
 brew "lazygit"    # UI de git en terminal (termo: :pop lazygit)
+brew "glab"       # GitLab CLI
 brew "tree-sitter-cli"     # code color highlight

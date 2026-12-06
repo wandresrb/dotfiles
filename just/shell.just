@@ -8,6 +8,7 @@
 # Linux: el ~/.bashrc de Fedora ya sourcea ~/.bashrc.d/*, basta con un enlace.
 [linux]
 [group('shell')]
+[doc('Enlaza shell/ y la engancha en bash (alias, zoxide, fzf, PATH).')]
 shell-config:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -23,6 +24,7 @@ shell-config:
 # macOS: zsh no tiene ~/.zshrc.d; se añade una línea source si falta.
 [macos]
 [group('shell')]
+[doc('Enlaza shell/ y la engancha en zsh (alias, zoxide, fzf, PATH).')]
 shell-config:
     #!/usr/bin/env bash
     set -euo pipefail

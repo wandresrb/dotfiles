@@ -50,6 +50,7 @@ _pkg *packages:
                     ninja-build)       echo "ninja" ;;
                     gcc-c++)           echo "gcc" ;;
                     fd-find)           echo "fd" ;;
+                    gh)                echo "github-cli" ;;
                     glibc-gconv-extra) echo "" ;;
                     *)                 echo "$p" ;;
                  esac ;;

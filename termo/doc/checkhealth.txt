@@ -16,4 +16,4 @@ El PATH que se mira es el que tenía el servidor al arrancar. Una herramienta
 recién instalada no aparece hasta reiniciarlo: termo kill-server y volver a
 entrar (resurrect guarda las sesiones).
 
-Instalar todo: `just cli` en dotfiles (y `just lazygit` en Linux).
+Instalar todo: `just install cli` en dotfiles.

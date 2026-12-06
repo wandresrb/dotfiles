@@ -1,5 +1,5 @@
 # brew/apps.Brewfile — apps de sistema / utilidades (casks).
-# Se instala con: just apps   (en macOS)
+# Se instala con: just install apps (en macOS)
 
 cask "raycast"                        # lanzador (reemplaza Spotlight)
 cask "rectangle"                      # gestor de ventanas con atajos

@@ -1,5 +1,5 @@
 # brew/ide.Brewfile — editores y herramientas de desarrollo.
-# Se instala con: just editors   (en macOS)
+# Se instala con: just install editors (en macOS)
 
 brew "neovim"                    # editor principal
 cask "visual-studio-code"        # editor GUI
