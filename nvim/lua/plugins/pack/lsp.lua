@@ -52,6 +52,23 @@ vim.g.rustaceanvim = {
         cargo = { allFeatures = true },
       },
     },
+    -- Sabueso: cada checkout o worktree compila en ~/.cache/sabueso/target/<carpeta>, la
+    -- que fija su .env y que limpia el timer sabueso-limpieza (`just limpiar`). Sin esto
+    -- rust-analyzer llenaba el target/ del repo (17 GB). Lo demás es lo de rustaceanvim por
+    -- omisión (también lee el rust-analyzer.json del proyecto).
+    settings = function(project_root, default_settings)
+      local settings = require('rustaceanvim.config.server').load_rust_analyzer_settings(project_root, { default_settings = default_settings })
+      local sabueso = vim.fs.normalize '~/developer/sabueso' .. '/'
+      if project_root and vim.startswith(vim.fs.normalize(project_root) .. '/', sabueso) then
+        local ra = settings['rust-analyzer'] or {}
+        ra.cargo = ra.cargo or {}
+        -- Subcarpeta propia: así el clippy de rust-analyzer no espera el lock de `just servicio`
+        -- o `cargo test` (ni al revés).
+        ra.cargo.targetDir = vim.fs.joinpath(vim.fs.normalize '~/.cache/sabueso/target', vim.fs.basename(vim.fs.normalize(project_root)), 'rust-analyzer')
+        settings['rust-analyzer'] = ra
+      end
+      return settings
+    end,
   },
 }
 
